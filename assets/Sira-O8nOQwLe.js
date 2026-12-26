@@ -1,0 +1,1 @@
+import{j as r}from"./index-6DE1T4dV.js";import{P as t}from"./Placeholder-CYOOSHUR.js";import"./react-iMk3HkF5.js";import"./icons-BYZed7_X.js";function p(){return r.jsx(t,{title:"السيرة النبوية",description:"قريبًا"})}export{p as default};
