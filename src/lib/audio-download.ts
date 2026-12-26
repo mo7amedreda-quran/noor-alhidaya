@@ -319,10 +319,17 @@ async function pickDiskFile(fileName: string): Promise<DiskWriter | null> {
     .showSaveFilePicker
   if (typeof picker !== 'function') return null
   try {
-    const handle = (await picker({
-      suggestedName: fileName,
-      types: [{ description: 'ملف صوتي MP3', accept: { 'audio/mpeg': ['.mp3'] } }],
-    })) as { createWritable: () => Promise<unknown> }
+    // نافذة الحفظ: لو ما فتحتش أو ما ردّتش خلال ٤٥ ثانية، نرجع للمسار العادي
+    // بدل ما يفضل الحوار معلّقًا على «بدأ التنزيل… ٠٪» إلى ما لا نهاية.
+    const handle = (await Promise.race([
+      picker({
+        suggestedName: fileName,
+        types: [{ description: 'ملف صوتي MP3', accept: { 'audio/mpeg': ['.mp3'] } }],
+      }),
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new DOMException('انتهت مهلة نافذة الحفظ', 'TimeoutError')), 45_000)
+      }),
+    ])) as { createWritable: () => Promise<unknown> }
     const writable = (await handle.createWritable()) as {
       write: (chunk: Uint8Array) => Promise<void>
       close: () => Promise<void>
@@ -333,8 +340,12 @@ async function pickDiskFile(fileName: string): Promise<DiskWriter | null> {
       close: () => writable.close(),
       abort: () => writable.abort(),
     }
-  } catch {
-    // المستخدم أغلق نافذة الحفظ أو المتصفح رفض: نرجع للمسار العادي
+  } catch (error) {
+    // المستخدم أغلق نافذة الحفظ، أو المتصفح رفض الإذن: يُلغى التحميل ويُبلَّغ المستخدم
+    if (error instanceof DOMException && (error.name === 'AbortError' || error.name === 'NotAllowedError')) {
+      throw error
+    }
+    // مهلة أو رفض من المتصفح: نكمل بالمسار العادي (تنزيل عادي للملف)
     return null
   }
 }

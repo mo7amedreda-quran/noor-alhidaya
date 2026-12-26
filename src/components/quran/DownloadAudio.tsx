@@ -256,8 +256,11 @@ export function DownloadDialog({
       setPhase('done')
       setMessage(`${fileName} · ${formatBytes(blob.size)}`)
     } catch (error) {
-      if (controller.signal.aborted) {
+      const pickerCancelled =
+        error instanceof DOMException && (error.name === 'AbortError' || error.name === 'NotAllowedError')
+      if (controller.signal.aborted || pickerCancelled) {
         setPhase('idle')
+        setProgress(null)
         setMessage('أُلغي التحميل.')
       } else {
         setPhase('error')
