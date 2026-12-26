@@ -104,6 +104,8 @@ export function prayerTimes(
   const [year, month, day] = dayKey.split('-').map(Number)
   const coordinates = new Coordinates(lat, lng)
   const params = (CalculationMethod[method] ?? CalculationMethod.MuslimWorldLeague)()
+  // الهيئة المصرية العامة للمساحة تنشر الظهر بلا زيادة، وadhan يضيف دقيقة — نطابق الجدول الرسمي
+  if (method === 'Egyptian') params.methodAdjustments.dhuhr = 0
   // منتصف نهار اليوم المطلوب — يضمن أن الحساب داخل اليوم نفسه
   const at = new Date(Date.UTC(year, month - 1, day, 12, 0, 0))
   const times = new PrayerTimes(coordinates, at, params)

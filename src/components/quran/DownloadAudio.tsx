@@ -353,7 +353,7 @@ export function DownloadDialog({
           <select
             value={reciter}
             onChange={(event) => setReciter(event.target.value)}
-            className="focus-quiet w-full cursor-pointer rounded-md border border-border bg-transparent px-3 py-2 text-sm text-foreground"
+            className="focus-quiet w-full cursor-pointer rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground"
           >
             {RECITERS.map((option) => (
               <option key={option.id} value={option.id} className="bg-card">

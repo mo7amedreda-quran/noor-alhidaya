@@ -48,7 +48,7 @@ export function SearchBand() {
       </div>
 
       <form
-        className="mt-6 flex h-12 items-center gap-3 rounded-lg border border-border bg-card/50 px-4 transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+        className="mt-6 flex h-12 items-center gap-3 rounded-lg border border-input bg-card/50 px-4 transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
         onSubmit={(event) => {
           event.preventDefault()
           if (query.trim().length >= 2) navigate(`/search?q=${encodeURIComponent(query.trim())}`)
@@ -73,7 +73,7 @@ export function SearchBand() {
             <X className="size-4" aria-hidden />
           </button>
         ) : null}
-        <button type="submit" className="focus-quiet shrink-0 rounded-md bg-primary px-4 py-1.5 text-sm text-primary-foreground">
+        <button type="submit" className="focus-quiet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring shrink-0 rounded-md bg-primary px-4 py-1.5 text-sm text-primary-foreground">
           ابحث
         </button>
       </form>

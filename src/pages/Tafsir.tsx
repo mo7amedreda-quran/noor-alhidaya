@@ -51,7 +51,7 @@ export default function Tafsir() {
           id="surah-select"
           value={surahNumber}
           onChange={(event) => setSearchParams({ surah: event.target.value })}
-          className="focus-quiet rounded-md border border-border bg-transparent px-3 py-2 text-sm"
+          className="focus-quiet rounded-md border border-input bg-transparent px-3 py-2 text-sm"
         >
           {(list ?? []).map((item) => (
             <option key={item.number} value={item.number} className="bg-card">

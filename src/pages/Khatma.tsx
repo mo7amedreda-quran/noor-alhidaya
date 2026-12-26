@@ -38,7 +38,7 @@ export default function Khatma() {
               id="unit"
               value={unit}
               onChange={(event) => setUnit(event.target.value as KhatmaUnit)}
-              className="focus-quiet mt-2 w-full rounded-lg border border-border bg-card/40 px-3 py-2.5 text-sm"
+              className="focus-quiet mt-2 w-full rounded-lg border border-input bg-card/40 px-3 py-2.5 text-sm"
             >
               {KHATMA_UNITS.map((item) => (
                 <option key={item.id} value={item.id} className="bg-card">

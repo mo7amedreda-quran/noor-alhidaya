@@ -14,11 +14,11 @@ export interface City {
 }
 
 export const CITIES: City[] = [
-  { id: 'tanta', name: 'طنطا', country: 'مصر', lat: 30.7885, lng: 31.0019, timeZone: 'Africa/Cairo', method: 'Egyptian', adjustments: { isha: -3 } },
-  { id: 'cairo', name: 'القاهرة', country: 'مصر', lat: 30.0444, lng: 31.2357, timeZone: 'Africa/Cairo', method: 'Egyptian', adjustments: { isha: -3 } },
-  { id: 'alexandria', name: 'الإسكندرية', country: 'مصر', lat: 31.2001, lng: 29.9187, timeZone: 'Africa/Cairo', method: 'Egyptian', adjustments: { isha: -3 } },
-  { id: 'mansoura', name: 'المنصورة', country: 'مصر', lat: 31.0409, lng: 31.3785, timeZone: 'Africa/Cairo', method: 'Egyptian', adjustments: { isha: -3 } },
-  { id: 'asyut', name: 'أسيوط', country: 'مصر', lat: 27.1809, lng: 31.1837, timeZone: 'Africa/Cairo', method: 'Egyptian', adjustments: { isha: -3 } },
+  { id: 'tanta', name: 'طنطا', country: 'مصر', lat: 30.7885, lng: 31.0019, timeZone: 'Africa/Cairo', method: 'Egyptian' },
+  { id: 'cairo', name: 'القاهرة', country: 'مصر', lat: 30.0444, lng: 31.2357, timeZone: 'Africa/Cairo', method: 'Egyptian' },
+  { id: 'alexandria', name: 'الإسكندرية', country: 'مصر', lat: 31.2001, lng: 29.9187, timeZone: 'Africa/Cairo', method: 'Egyptian' },
+  { id: 'mansoura', name: 'المنصورة', country: 'مصر', lat: 31.0409, lng: 31.3785, timeZone: 'Africa/Cairo', method: 'Egyptian' },
+  { id: 'asyut', name: 'أسيوط', country: 'مصر', lat: 27.1809, lng: 31.1837, timeZone: 'Africa/Cairo', method: 'Egyptian' },
   { id: 'makkah', name: 'مكة المكرمة', country: 'السعودية', lat: 21.4225, lng: 39.8262, timeZone: 'Asia/Riyadh', method: 'UmmAlQura' },
   { id: 'madinah', name: 'المدينة المنورة', country: 'السعودية', lat: 24.5247, lng: 39.5692, timeZone: 'Asia/Riyadh', method: 'UmmAlQura' },
   { id: 'riyadh', name: 'الرياض', country: 'السعودية', lat: 24.7136, lng: 46.6753, timeZone: 'Asia/Riyadh', method: 'UmmAlQura' },

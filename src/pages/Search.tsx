@@ -109,7 +109,7 @@ export default function Search() {
             <X className="size-4" aria-hidden />
           </button>
         ) : null}
-        <button type="submit" className="focus-quiet inline-flex min-h-11 shrink-0 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground">
+        <button type="submit" className="focus-quiet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring inline-flex min-h-11 shrink-0 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground">
           ابحث
         </button>
       </form>
@@ -189,7 +189,7 @@ export default function Search() {
               <select
                 value={surahFilter}
                 onChange={(event) => setSurahFilter(event.target.value)}
-                className="focus-quiet rounded-md border border-border bg-transparent px-2 py-1 text-xs text-foreground"
+                className="focus-quiet rounded-md border border-input bg-transparent px-2 py-1 text-xs text-foreground"
               >
                 <option value="" className="bg-card">
                   كل السور

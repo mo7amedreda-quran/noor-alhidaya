@@ -260,7 +260,7 @@ export default function Surah() {
               id="reciter"
               value={reciter}
               onChange={(event) => setReciter(event.target.value)}
-              className="focus-quiet max-w-[9.5rem] cursor-pointer rounded-md border border-border bg-transparent px-2 py-1.5 text-xs text-foreground"
+              className="focus-quiet max-w-[9.5rem] cursor-pointer rounded-md border border-input bg-transparent px-2 py-1.5 text-xs text-foreground"
             >
               {RECITERS.map((option) => (
                 <option key={option.id} value={option.id} className="bg-card">
@@ -304,7 +304,7 @@ export default function Surah() {
               id="speed"
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
-              className="focus-quiet cursor-pointer rounded-md border border-border bg-transparent px-2 py-1.5 text-xs text-foreground"
+              className="focus-quiet cursor-pointer rounded-md border border-input bg-transparent px-2 py-1.5 text-xs text-foreground"
             >
               {[0.75, 1, 1.25, 1.5].map((value) => (
                 <option key={value} value={value} className="bg-card">
