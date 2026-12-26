@@ -1,1 +1,0 @@
-import{Q as i}from"./index-DIw9tCbS.js";let r=null,e=null;function o(){return r||(r=i("audio/reciters.json").then(t=>t.reciters),r.catch(()=>{r=null})),r}function c(){return e||(e=i("audio/radios.json").then(t=>t.radios),e.catch(()=>{e=null})),e}const a=t=>String(t).padStart(3,"0");function u(t,n){return`${t.server}${a(n)}.mp3`}export{o as a,c as g,u as s};
