@@ -1,0 +1,1 @@
+import{j as t}from"./index-Hhpmejgn.js";import{P as r}from"./Placeholder-CCLg0oCg.js";import"./react-iMk3HkF5.js";import"./icons-CE9IQf4S.js";function p(){return t.jsx(r,{title:"الأحاديث",description:"قريبًا"})}export{p as default};
