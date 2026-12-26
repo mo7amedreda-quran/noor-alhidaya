@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07130F" />
+    <meta
+      name="description"
+      content="نور الهداية — منصة إسلامية عربية: القرآن الكريم بالتلاوة والتفسير، الأذكار والأدعية، وإذاعة القرآن."
+    />
+    <title>نور الهداية</title>
+    <script>
+      // تفادي وميض السمة: نقرأ الاختيار المحفوظ قبل أول رسم
+      try {
+        var t = localStorage.getItem('noor:theme')
+        var dark = t ? t === 'dark' : true
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/noor-alhidayah/assets/index-C5HZdKBM.js"></script>
+    <link rel="stylesheet" crossorigin href="/noor-alhidayah/assets/index-BUn8ABOd.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

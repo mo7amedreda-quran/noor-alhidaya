@@ -1,0 +1,19 @@
+{
+  "name": "نور الهداية — القرآن والتفسير والأذكار",
+  "short_name": "نور الهداية",
+  "description": "المصحف كاملًا بالنص العثماني، وتفسير الميسر لكل آية، والأذكار بمصادرها، وإذاعة القرآن.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07130F",
+  "theme_color": "#07130F",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
