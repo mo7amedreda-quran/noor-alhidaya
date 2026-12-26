@@ -269,7 +269,7 @@ export default function Hadith() {
                 {item.title ? ` — ${item.title}` : ''}
               </h2>
               <p className="text-start text-[17px] leading-[2.5] text-foreground text-pretty">
-                {stripStandaloneMarks(item.text)}
+                {localizeDigits(stripStandaloneMarks(item.text))}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-1">
                 <button

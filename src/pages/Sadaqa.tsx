@@ -192,7 +192,7 @@ export default function Sadaqa() {
             <div className="surface p-5">
               <p className="eyebrow">من السنة</p>
               <p className="mt-2 text-[14px] leading-8 text-foreground/90">
-                {stripStandaloneMarks(hadith.text)}
+                {localizeDigits(stripStandaloneMarks(hadith.text))}
               </p>
               <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
                 {hadith.grade ? <span className="text-foreground/80">{hadith.grade}</span> : null}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
+import { localizeDigits } from '@/lib/arabic'
 import { itemsLabel } from '@/lib/plural'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { getFavorites, STORAGE_EVENT, useFavorites } from '@/lib/storage'
@@ -46,11 +47,11 @@ export default function Favorites() {
                 <div className="min-w-0">
                   {item.text ? (
                     <p className={item.type === 'ayah' ? 'ayah-text-sm text-foreground' : 'text-[16px] leading-8 text-foreground'}>
-                      {item.type === 'ayah' ? stripStandaloneMarks(item.text ?? '') : item.text}
+                      {item.type === 'ayah' ? stripStandaloneMarks(item.text ?? '') : localizeDigits(item.text ?? '')}
                     </p>
                   ) : null}
                   {item.reference ? (
-                    <p className="mt-2 text-[13px] text-muted-foreground">{item.reference}</p>
+                    <p className="mt-2 text-[13px] text-muted-foreground">{localizeDigits(item.reference)}</p>
                   ) : null}
                   {item.type === 'ayah' && item.surah ? (
                     <Link
