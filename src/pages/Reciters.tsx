@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { getReciterEditions, surahFileUrl, type ReciterEdition } from '@/data/audio'
 import { getSurahList } from '@/data/quran'
 import { useAsyncData } from '@/hooks/useAsyncData'
-import { normalizeArabic, toArabicDigits } from '@/lib/arabic'
+import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { cn } from '@/lib/utils'
 
 /**
@@ -49,8 +49,8 @@ export default function Reciters() {
   return (
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
-        <p className="eyebrow">القرّاء</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">كل القرّاء</h1>
+        <p className="eyebrow">الاستماع والتلاوة</p>
+        <h1 className="mt-4 page-title">كل القرّاء</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
           {loading
             ? 'جارٍ تحميل قائمة القرّاء…'
@@ -103,9 +103,9 @@ export default function Reciters() {
                   className="focus-quiet flex min-h-[52px] w-full items-center gap-3 py-2.5 text-start"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] text-foreground">{reciter.name}</span>
+                    <span className="block truncate text-[15px] text-foreground">{localizeDigits(reciter.name)}</span>
                     <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
-                      {reciter.moshaf} · {toArabicDigits(reciter.surahs.length)} سورة
+                      {localizeDigits(reciter.moshaf)} · {toArabicDigits(reciter.surahs.length)} سورة
                     </span>
                   </span>
                   <span className="shrink-0 text-[11px] text-muted-foreground">{open ? 'إغلاق' : 'السور'}</span>
@@ -121,7 +121,7 @@ export default function Reciters() {
                             key={number}
                             type="button"
                             onClick={() => play(reciter, number)}
-                            aria-label={`${isPlaying ? 'إيقاف' : 'تشغيل'} سورة ${nameOf(number)} — ${reciter.name}`}
+                            aria-label={`${isPlaying ? 'إيقاف' : 'تشغيل'} سورة ${nameOf(number)} — ${localizeDigits(reciter.name)}`}
                             className={cn(
                               'focus-quiet flex min-h-11 items-center justify-center gap-1 rounded-lg border px-1.5 text-[12px]',
                               isPlaying

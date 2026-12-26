@@ -22,7 +22,7 @@ export default function Favorites() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">ما حفظته</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">المفضلة</h1>
+        <h1 className="mt-4 page-title">المفضلة</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">{itemsLabel(favorites.length)}</p>
       </header>
 

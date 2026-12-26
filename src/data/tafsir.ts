@@ -3,8 +3,14 @@ import type { TafsirSurah } from './types'
 
 const pad = (n: number) => String(n).padStart(3, '0')
 
+/**
+ * التفسير الميسر — النسخة الرسمية من QuranEnc (مسار الترجمة arabic_moyassar،
+ * الإصدار V1.0.1) وفيها الحواشي إن وُجدت. النص بلا تعديل.
+ */
 export function getTafsir(surahNumber: number): Promise<TafsirSurah> {
-  return fetchData<TafsirSurah>(`tafsir/tafsir-${pad(surahNumber)}.json`)
+  return fetchData<TafsirSurah & { ayahs: { n: number; text: string; footnotes?: string }[] }>(
+    `tafsir/muyassar-${pad(surahNumber)}.json`,
+  )
 }
 
 export async function getTafsirForAyah(surahNumber: number, ayahNumber: number): Promise<string | null> {

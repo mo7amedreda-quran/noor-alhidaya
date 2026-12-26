@@ -56,6 +56,18 @@ const META: Record<string, PageMeta> = {
     title: `خطة الختمة | ${SITE}`,
     description: 'حدّد وردك اليومي من القرآن، ويتابع معك ما تبقّى واليوم المتوقع لختم المصحف.',
   },
+  '/reciters': {
+    title: `القرّاء والتلاوات | ${SITE}`,
+    description: 'استمع إلى تلاوات ٢٤٦ قارئًا وحمّل ملف السورة كاملة — كل القرّاء من مكتبة MP3Quran.',
+  },
+  '/library': {
+    title: `المكتبة | ${SITE}`,
+    description: 'فهرس المصادر المتاحة في الموقع: التفسير والحديث والسيرة والفقه والأذكار، كل واحد بمصدره.',
+  },
+  '/sources': {
+    title: `المصادر والتراخيص | ${SITE}`,
+    description: 'مصادر كل محتوى الموقع وناشروه وإصداره وترخيصه: المصحف والتفسير والأحاديث والأذكار والتلاوات والإذاعة.',
+  },
   '/sadaqa': {
     title: `صدقة على روح من تحب | ${SITE}`,
     description: 'اكتب اسم من تحب، فيظهر في تذييل الصفحات أن ما يُقرأ هنا صدقة على روحه. الاسم يبقى على جهازك فقط.',
@@ -69,6 +81,21 @@ function setTag(selector: string, attributes: Record<string, string>) {
     document.head.append(element)
   }
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+}
+
+/** عنوان صفحة سورة بعينها (يُستدعى بعد تحميل اسم السورة). */
+export function applySurahMeta(surahName: string, surahNumber: number): void {
+  const title = `سورة ${surahName} — القراءة والتلاوة | ${SITE}`
+  document.title = title
+  setTag('meta[property="og:title"]', { property: 'og:title', content: title })
+  setTag('meta[name="description"]', {
+    name: 'description',
+    content: `اقرأ سورة ${surahName} بالرسم العثماني مع التفسير الميسر والاستماع آية بآية وتحميل التلاوة.`,
+  })
+  setTag('meta[property="og:url"]', {
+    property: 'og:url',
+    content: `${BASE}#/quran/${surahNumber}`,
+  })
 }
 
 export function applyPageMeta(pathname: string): void {

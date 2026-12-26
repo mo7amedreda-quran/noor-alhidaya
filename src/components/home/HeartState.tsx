@@ -163,7 +163,7 @@ export function HeartState() {
         <div className="rule-gold flex-1" aria-hidden />
       </div>
 
-      <div role="group" aria-label="اختر حالك" className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+      <div role="group" aria-label="اختر حالك" className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {HEART_STATES.map((state) => {
           const Icon = ICONS[state.icon] ?? Heart
           const isActive = state.id === selected

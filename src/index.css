@@ -6,6 +6,20 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.22);
+  }
+
   * {
     @apply border-border;
   }
@@ -57,6 +71,35 @@
 }
 
 @layer components {
+  /* سطح موحّد للبطاقات: تدرّج خفيف + عمق + انتقال ناعم (هوية الزمردي والذهب كما هي) */
+  .surface {
+    border: 1px solid hsl(var(--border) / 0.75);
+    border-radius: var(--radius);
+    background-image: linear-gradient(180deg, hsl(var(--card) / 0.62), hsl(var(--card) / 0.28));
+    box-shadow: var(--shadow-soft);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.22s ease,
+      transform 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  a.surface:hover,
+  button.surface:hover {
+    border-color: hsl(var(--gold) / 0.38);
+    box-shadow: var(--shadow-raised);
+  }
+
+  a.surface:active,
+  button.surface:active {
+    transform: translateY(1px);
+  }
+
+  /* ضغط ملموس لكل زر */
+  .press:active {
+    transform: translateY(1px);
+  }
+
   /* حدود الحقول تُعرّف العنصر: لون --input يوصل ٣:١ على الخلفية (١.٣:١ كان غير كافٍ) */
   input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='color']),
   select,
@@ -68,9 +111,9 @@
   .ayah-text {
     @apply font-quran;
     font-size: clamp(1.5rem, 1.05rem + 2vw, 3.1rem);
-    line-height: 2.25;
+    line-height: 2.35;
     letter-spacing: 0;
-    padding-block: 0.12em;
+    padding-block: 0.3em;
     overflow: visible;
     /* بلا تمديد: العربي يتمدد بكشيدة أو مسافات قبيحة. السطر يتوازن بدل ما يتمدد */
     text-align: start;
@@ -81,8 +124,8 @@
   .ayah-text-sm {
     @apply font-quran;
     font-size: clamp(1.1rem, 0.98rem + 0.45vw, 1.3rem);
-    line-height: 2.2;
-    padding-block: 0.1em;
+    line-height: 2.25;
+    padding-block: 0.26em;
     overflow: visible;
     text-align: start;
     word-spacing: normal;
@@ -123,6 +166,14 @@
   }
 
   /* العنوان الصغير فوق كل قسم: ذهبي، بلا تباعد حروف (يكسر العربية) */
+  /* عنوان الصفحة: مقياس واحد في كل الصفحات */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
   .eyebrow {
     @apply font-sans text-xs font-semibold text-foreground/60;
   }

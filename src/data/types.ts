@@ -60,7 +60,9 @@ export interface MushafPageLayout {
 export interface TafsirSurah {
   number: number
   source: string
-  ayahs: { n: number; text: string }[]
+  ayahs: { n: number; text: string
+  /** حواشي المصدر إن وُجدت */
+  footnotes?: string }[]
 }
 
 export interface AyahSearchHit {

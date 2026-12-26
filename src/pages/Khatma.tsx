@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { KHATMA_UNITS, unitTotal, useKhatma, type KhatmaUnit } from '@/lib/khatma'
-import { toArabicDigits } from '@/lib/arabic'
+import { fromArabicDigits, toArabicDigits } from '@/lib/arabic'
 import { formatGregorian } from '@/lib/date'
 
 export default function Khatma() {
@@ -19,7 +19,7 @@ export default function Khatma() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">خطة الختمة</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">خطة الختمة</h1>
+        <h1 className="mt-4 page-title">خطة الختمة</h1>
       </header>
 
       {!plan ? (
@@ -53,12 +53,14 @@ export default function Khatma() {
             </label>
             <input
               id="perDay"
-              type="number"
-              min={1}
-              max={unitTotal(unit)}
+              type="text"
               inputMode="numeric"
-              value={perDay}
-              onChange={(event) => setPerDay(Number(event.target.value))}
+              pattern="[٠-٩0-9]*"
+              value={toArabicDigits(perDay)}
+              onChange={(event) => {
+                const digits = fromArabicDigits(event.target.value).replace(/[^0-9]/g, '')
+                setPerDay(Number(digits) || 1)
+              }}
               aria-describedby="khatma-help khatma-preview"
               className="focus-quiet mt-2 w-full rounded-lg border border-input bg-card/40 px-3 py-2.5 text-sm tabular-nums"
             />

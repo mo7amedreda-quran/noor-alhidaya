@@ -10,6 +10,16 @@ import { stripStandaloneMarks } from '@/lib/quran-text'
 
 const SUGGESTIONS = ['الصبر', 'الرحمة', 'التقوى', 'الشكر', 'التوكل']
 
+const POPULAR_SURAHS = [
+  { number: 1, name: 'الفاتحة' },
+  { number: 2, name: 'البقرة' },
+  { number: 18, name: 'الكهف' },
+  { number: 36, name: 'يس' },
+  { number: 55, name: 'الرحمن' },
+  { number: 67, name: 'الملك' },
+  { number: 112, name: 'الإخلاص' },
+]
+
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
@@ -66,7 +76,7 @@ export default function Search() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">البحث</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">ابحث في المصحف</h1>
+        <h1 className="mt-4 page-title">ابحث في المصحف</h1>
       </header>
 
       <form
@@ -118,13 +128,50 @@ export default function Search() {
           >
             {word}
             {counts[word] !== undefined ? (
-              <span dir="ltr" className="ms-1.5 tabular-nums text-[10px] opacity-70">
-                {counts[word]}
-              </span>
+              <span className="ms-1.5 tabular-nums text-[10px] opacity-70">{toArabicDigits(counts[word])}</span>
             ) : null}
           </button>
         ))}
       </div>
+
+      {!query ? (
+        <div className="mt-10 grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="popular-surahs">
+            <h2 id="popular-surahs" className="eyebrow">
+              سور يكثر البحث عنها
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {POPULAR_SURAHS.map((item) => (
+                <Link
+                  key={item.number}
+                  to={`/quran/${item.number}`}
+                  className="focus-quiet inline-flex min-h-11 items-center rounded-full border border-border px-3.5 text-[13px] text-muted-foreground hover:border-gold/50 hover:text-foreground"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="juz-list">
+            <h2 id="juz-list" className="eyebrow">
+              أو ابدأ من جزء
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {Array.from({ length: 30 }, (_, index) => index + 1).map((juz) => (
+                <Link
+                  key={juz}
+                  to="/mushaf/1"
+                  className="focus-quiet inline-flex size-11 items-center justify-center rounded-full border border-border text-[12px] tabular-nums text-muted-foreground hover:border-gold/50 hover:text-foreground"
+                  aria-label={`الجزء ${toArabicDigits(juz)}`}
+                >
+                  {toArabicDigits(juz)}
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : null}
 
       <div className="mt-8" aria-live="polite">
         {status === 'loading' ? <p className="text-sm text-muted-foreground">جارٍ البحث…</p> : null}

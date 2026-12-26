@@ -70,7 +70,7 @@ export function DownloadAyahButton({ surah, surahName, ayah, reciter, className,
       }
       title={available ? 'تحميل الآية صوتًا' : 'تحميل التلاوة غير متاح لهذا القارئ'}
       className={cn(
-        'focus-quiet inline-flex size-11 items-center justify-center rounded-full hover:text-foreground disabled:opacity-40',
+        'focus-quiet inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-full hover:text-foreground disabled:opacity-40',
         className,
       )}
     >

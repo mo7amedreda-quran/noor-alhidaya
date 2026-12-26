@@ -22,7 +22,7 @@ interface CardProps {
 
 function SectionCard({ index, title, to, planned }: CardProps) {
   const inner = (
-    <div className="flex items-center justify-between gap-3 border border-border/70 bg-card/25 p-5">
+    <div className="surface flex items-center justify-between gap-3 p-5">
       <div className="flex items-baseline gap-2.5">
         <span className="font-display text-[11px] text-muted-foreground">
           {toArabicDigits(String(index).padStart(2, '0'))}

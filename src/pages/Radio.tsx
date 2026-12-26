@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
 import { getRadioStations } from '@/data/audio'
 import { useAsyncData } from '@/hooks/useAsyncData'
-import { normalizeArabic, toArabicDigits } from '@/lib/arabic'
+import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { cn } from '@/lib/utils'
 
 const SLEEP_OPTIONS = [
@@ -84,7 +84,7 @@ export default function Radio() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">إذاعة القرآن</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">بث مباشر</h1>
+        <h1 className="mt-4 page-title">بث مباشر</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
           {loading ? 'جارٍ تحميل المحطات…' : `${toArabicDigits(stations.length)} محطة من mp3quran.net`}
         </p>
@@ -135,7 +135,7 @@ export default function Radio() {
                       <button
                         type="button"
                         onClick={() => start(item.id)}
-                        aria-label={`تشغيل ${item.name}`}
+                        aria-label={`تشغيل ${localizeDigits(item.name)}`}
                         aria-pressed={active}
                         className={cn(
                           'focus-quiet inline-flex size-11 shrink-0 items-center justify-center rounded-full border',
@@ -146,7 +146,7 @@ export default function Radio() {
                       >
                         {active && playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
                       </button>
-                      <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{item.name}</p>
+                      <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{localizeDigits(item.name)}</p>
                       {active ? <span className="text-[11px] text-primary">المحطة الحالية</span> : null}
                     </div>
                   </li>
@@ -176,7 +176,7 @@ export default function Radio() {
             <p className="eyebrow">الآن</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-foreground">
               <RadioIcon className={cn('size-4', playing ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
-              {station ? station.name : 'لم تختر محطة'}
+              {station ? localizeDigits(station.name) : 'لم تختر محطة'}
             </p>
             <p id="radio-status" role="status" className="mt-1 text-[11px] text-muted-foreground">
               {error ? 'تعذّر الاتصال بالبث' : playing ? 'يُبث الآن' : 'البث متوقف'}

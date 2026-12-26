@@ -17,11 +17,15 @@ export function itemsLabel(count: number): string {
   return `${toArabicDigits(count)} عنصرًا`
 }
 
-/** «متبقٍّ ٦ ساعات و٥٢ دقيقة» بأرقام عربية. */
+/**
+ * «متبقٍّ ٥ ساعات و٥٤ دقيقة» بأرقام عربية.
+ * الحساب بالدقائق الكاملة ثم تفكيكها: الساعات = floor(total/60)، الدقائق = total % 60،
+ * فلا تظهر ٦٠ أو ٦١ دقيقة أبدًا.
+ */
 export function remainingLabel(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
+  const totalMinutes = Math.max(0, Math.round(ms / 60_000))
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
   const parts: string[] = []
   if (hours === 1) parts.push('ساعة')
   else if (hours === 2) parts.push('ساعتان')

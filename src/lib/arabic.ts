@@ -53,3 +53,9 @@ export function stemArabic(word: string): string {
   }
   return stem
 }
+
+
+/** يحوّل أي أرقام لاتينية داخل نص مصدر إلى أرقام عربية-هندية للعرض. */
+export function localizeDigits(text: string): string {
+  return toArabicDigits(text)
+}

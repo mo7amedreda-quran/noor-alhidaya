@@ -6,51 +6,46 @@ export default function Sources() {
   return (
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
-        <p className="eyebrow">المصادر</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">المصادر والتراخيص</h1>
+        <p className="eyebrow">الإسناد والتراخيص</p>
+        <h1 className="mt-4 page-title">المصادر والتراخيص</h1>
         <p className="mt-3 text-[13px] leading-7 text-muted-foreground">
-          كل نص ديني في الموقع من مصدر منزَّل ومُسند، بلا تعديل. هذا الجدول يوضّح المصدر والناشر والإصدار
-          والترخيص لكل نوع محتوى.
+          يعتمد «نور الهداية» على مصادر موثوقة، وننسب كل محتوى إلى مصدره وناشره احترامًا لحقوق أصحابه،
+          ونلتزم بشروط كل مصدر كما هي منشورة لديه.
         </p>
       </header>
 
-      <div className="mt-8 overflow-x-auto">
-        <table className="w-full min-w-[42rem] border-collapse text-start text-[13px]">
-          <caption className="sr-only">جدول المصادر والتراخيص</caption>
-          <thead>
-            <tr className="border-b border-border text-muted-foreground">
-              <th scope="col" className="py-2 pe-3 text-start font-medium">المحتوى</th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">الناشر</th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">الإصدار</th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">الترخيص</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ATTRIBUTIONS.map((item) => (
-              <tr key={item.name} className="border-b border-border/60 align-top">
-                <td className="py-3 pe-3 text-foreground">{item.name}</td>
-                <td className="py-3 pe-3 text-muted-foreground">{item.publisher}</td>
-                <td className="py-3 pe-3 tabular-nums text-muted-foreground">{item.version}</td>
-                <td className="py-3 pe-3 text-muted-foreground">
-                  {item.license}
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="focus-quiet ms-1 text-primary underline underline-offset-4"
-                  >
-                    الرابط
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="mt-8 flex flex-col gap-3">
+        {ATTRIBUTIONS.map((item) => (
+          <li key={item.name} className="surface p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-[17px] font-bold">{item.name}</h2>
+              <span className="text-[11px] text-muted-foreground">{item.version}</span>
+            </div>
+            <dl className="mt-3 grid gap-1.5 text-[12px] leading-6 text-muted-foreground sm:grid-cols-[7rem_1fr]">
+              <dt className="text-foreground/70">المصدر</dt>
+              <dd>{item.source}</dd>
+              <dt className="text-foreground/70">الناشر</dt>
+              <dd>{item.publisher}</dd>
+              <dt className="text-foreground/70">الترخيص</dt>
+              <dd>{item.license}</dd>
+              <dt className="text-foreground/70">سطر النسبة</dt>
+              <dd className="text-foreground/85">«{item.credit}»</dd>
+            </dl>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="focus-quiet mt-3 inline-flex min-h-11 items-center text-[12px] text-primary underline underline-offset-4"
+            >
+              موقع المصدر
+            </a>
+          </li>
+        ))}
+      </ul>
 
       <p className="mt-8 max-w-[62ch] text-[12px] leading-6 text-muted-foreground">
-        لا تُعرض إعلانات على صفحات التفسير، ولا يُعدَّل نص أي مصدر. عند صدور إصدار جديد من أي مصدر يُحدَّث
-        رقم الإصدار هنا وفي موضع العرض.
+        لا تُعرض إعلانات على صفحات التفسير، ولا يُعدَّل نص أي مصدر. عند صدور إصدار جديد من أي مصدر
+        يُحدَّث رقم الإصدار هنا وفي موضع العرض.
       </p>
     </Container>
   )

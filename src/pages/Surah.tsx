@@ -13,6 +13,7 @@ import { DEFAULT_RECITER, RECITERS, ayahAudioFallbackUrl, ayahAudioUrl } from '@
 import type { Ayah } from '@/data/types'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { toArabicDigits } from '@/lib/arabic'
+import { applySurahMeta } from '@/lib/meta'
 import { ayahsLabel } from '@/lib/plural'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { shareAyahImage } from '@/lib/share-image'
@@ -59,6 +60,10 @@ export default function Surah() {
 
   const ayahs = surah?.ayahs ?? []
   const meta = useMemo(() => list?.find((item) => item.number === surahNumber), [list, surahNumber])
+  useEffect(() => {
+    if (surah?.nameClean) applySurahMeta(surah.nameClean, surahNumber)
+  }, [surah?.nameClean, surahNumber])
+
   const previous = surahNumber > 1 ? surahNumber - 1 : null
   const next = surahNumber < 114 ? surahNumber + 1 : null
 

@@ -3,7 +3,7 @@ import { Bookmark, BookmarkCheck, RotateCcw } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { getAdhkar } from '@/data/adhkar'
 import { useAsyncData } from '@/hooks/useAsyncData'
-import { toArabicDigits } from '@/lib/arabic'
+import { localizeDigits, toArabicDigits } from '@/lib/arabic'
 import { toggleFavorite, useFavorites } from '@/lib/storage'
 import { useAdhkarProgress } from '@/lib/adhkar-progress'
 import { requestNotificationPermission, useReminderSettings } from '@/lib/reminders'
@@ -26,7 +26,12 @@ export default function Adhkar() {
     <Container>
       <header className="enter max-w-[62ch] pt-10 sm:pt-14">
         <p className="eyebrow">الأذكار والأدعية</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">الأذكار والأدعية</h1>
+        <h1 className="mt-4 page-title">الأذكار والأدعية</h1>
+        <p className="mt-3 text-[13px] text-muted-foreground">
+          {data
+            ? `${toArabicDigits(data.categories.reduce((sum, item) => sum + item.items.length, 0))} ذكرًا في ${toArabicDigits(data.categories.length)} أقسام (بعض الأذكار تتكرر بين قسمين)`
+            : 'أذكار الصباح والمساء والصلاة والنوم والأدعية.'}
+        </p>
       </header>
 
       <div className="mt-8 flex flex-wrap gap-2">
@@ -88,6 +93,10 @@ export default function Adhkar() {
                 <p className="max-w-[62ch] text-[17px] leading-[2.1] text-foreground text-pretty">{item.text}</p>
               </button>
 
+              {item.reference ? (
+                <p className="mt-2 max-w-[62ch] text-[11px] leading-6 text-muted-foreground">{localizeDigits(item.reference)}</p>
+              ) : null}
+
               <div className="mt-4 h-px w-full max-w-[62ch] bg-border" aria-hidden>
                 <div
                   className="h-px bg-primary/70 transition-all duration-300"
@@ -108,8 +117,8 @@ export default function Adhkar() {
                   )}
                   aria-label={`عدّاد الذكر: ${toArabicDigits(count)} / ${toArabicDigits(item.count)}`}
                 >
-                  <span dir="ltr" className="tabular-nums">
-                    {toArabicDigits(count)}/{toArabicDigits(item.count)}
+                  <span className="tabular-nums">
+                    {toArabicDigits(count)} من {toArabicDigits(item.count)}
                   </span>
                 </button>
                 {complete ? (

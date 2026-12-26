@@ -38,48 +38,69 @@ export const SOURCES: Record<'quran' | 'tafsir' | 'adhkar' | 'audio' | 'radio', 
 export const MUYASSAR_CREDIT =
   'التفسير الميسر — صادر عن مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، عبر QuranEnc.com، الإصدار V1.0.1'
 
-export const ATTRIBUTIONS: { name: string; publisher: string; version: string; license: string; url: string }[] = [
+export const ATTRIBUTIONS: {
+  name: string
+  source: string
+  publisher: string
+  version: string
+  license: string
+  credit: string
+  url: string
+}[] = [
   {
-    name: 'نص المصحف (الرسم العثماني)',
-    publisher: 'alquran.cloud / مشروع تنزيل',
-    version: '—',
-    license: 'ملكية عامة للنص القرآني',
-    url: 'https://alquran.cloud',
+    name: 'المصحف',
+    source: 'النص العثماني quran-uthmani',
+    publisher: 'مشروع تنزيل Tanzil.net، عبر alquran.cloud',
+    version: 'نص عثماني كامل (١١٤ سورة / ٦٢٣٦ آية)',
+    license: 'رخصة المشاع الإبداعي CC BY 3.0 مع نسبة المصدر',
+    credit: 'نص المصحف بالرسم العثماني من مشروع تنزيل Tanzil.net، ويُعرض دون أي تعديل.',
+    url: 'https://tanzil.net',
   },
   {
     name: 'التفسير الميسر',
-    publisher: 'مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة — عبر QuranEnc.com',
+    source: 'التفسير الميسر',
+    publisher: 'مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، عبر QuranEnc.com',
     version: 'V1.0.1',
-    license: 'إعادة نشر بلا تعديل مع نسبة الناشر ورقم الإصدار',
-    url: 'https://quranenc.com',
-  },
-  {
-    name: 'الترجمة الإنجليزية (صحيح إنترناشونال)',
-    publisher: 'Noor International Center — عبر QuranEnc.com',
-    version: 'v1.1.2 (آخر تحديث 2025-06-24)',
-    license: 'QuranEnc.com — بلا تعديل مع نسبة الناشر',
+    license:
+      'شروط إعادة النشر لدى QuranEnc.com (ليست Creative Commons): النشر دون تعديل، مع ذكر الناشر والمصدر ورقم الإصدار',
+    credit: MUYASSAR_CREDIT,
     url: 'https://quranenc.com',
   },
   {
     name: 'الأحاديث',
-    publisher: 'HadeethEnc.com — الموسوعة الحديثية',
-    version: '٣٥٧٤ حديثًا في ٤٩٣ بابًا',
-    license: 'محتوى HadeethEnc مع نسبة المصدر',
+    source: 'موسوعة الأحاديث النبوية — ٣٥٧٤ حديثًا في ٤٩٣ بابًا',
+    publisher: 'HadeethEnc.com',
+    version: 'غير مذكور في الموقع حاليًا',
+    license: 'الاستخدام مع سلامة النص ونسبة واضحة إلى HadeethEnc.com، وبلا إعلانات غير مناسبة بجواره',
+    credit: 'الحديث وشرحه ودرجته من موسوعة الأحاديث النبوية HadeethEnc.com.',
     url: 'https://hadeethenc.com',
-  },
-  {
-    name: 'التلاوات والإذاعات',
-    publisher: 'mp3quran.net',
-    version: '٣٠٢ نسخة تلاوة · ١٧٨ محطة',
-    license: 'بث واستماع مع نسبة المصدر',
-    url: 'https://mp3quran.net',
   },
   {
     name: 'الأذكار',
-    publisher: 'حصن المسلم — سعيد بن علي بن وهف القحطاني',
-    version: '—',
-    license: 'نصوص الأذكار بأسانيدها',
+    source: 'حصن المسلم — سعيد بن علي بن وهف القحطاني',
+    publisher: 'حصن المسلم، والأسانيد من كتب السنة',
+    version: 'غير مذكور في الموقع حاليًا',
+    license: 'نصوص الأذكار بأسانيدها، تُعرض بلا تعديل',
+    credit: 'الأذكار من «حصن المسلم» بأسانيدها، وتُعرض بنصها دون تعديل.',
     url: 'https://hadeethenc.com',
+  },
+  {
+    name: 'القرّاء والتلاوات',
+    source: '٣٠٢ نسخة تلاوة لـ٢٤٦ قارئًا',
+    publisher: 'MP3Quran.net، والتلاوات حقٌّ لقرّائها',
+    version: 'بيانات حية من المصدر، لا رقم إصدار منشور',
+    license: 'بيان MP3Quran يجيز نسخ موادها واستعمالها',
+    credit: 'التلاوات من مكتبة MP3Quran.net الصوتية، وهي حقٌّ لقرّائها.',
+    url: 'https://mp3quran.net',
+  },
+  {
+    name: 'الإذاعة',
+    source: '١٧٨ محطة بث مباشر',
+    publisher: 'MP3Quran.net، وكل محطة باسم جهتها أو قارئها',
+    version: 'بث مباشر، لا رقم إصدار',
+    license: 'بيان MP3Quran',
+    credit: 'البث الإذاعي من محطات MP3Quran.net المباشرة.',
+    url: 'https://mp3quran.net',
   },
 ]
 

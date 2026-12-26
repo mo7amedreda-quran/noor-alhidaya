@@ -43,7 +43,7 @@ export function AyahOfDay() {
   }
 
   return (
-    <section aria-labelledby="ayah-of-day-title" className="min-h-[16rem] sm:min-h-[19rem] lg:flex lg:flex-col lg:justify-center">
+    <section aria-labelledby="ayah-of-day-title" className="flex flex-col justify-start">
       <div className="flex items-center gap-4">
         <h2 id="ayah-of-day-title" className="eyebrow">
           آية اليوم
@@ -62,7 +62,7 @@ export function AyahOfDay() {
       ) : data ? (
         <>
           <p
-            className="ayah-text enter-late mt-7 max-w-[34rem] text-start"
+            className="ayah-text enter-late mt-6 max-w-[36rem] text-start"
             style={{ fontSize: 'clamp(1.45rem, 1.05rem + 1.15vw, 2.5rem)' }}
           >
             {stripStandaloneMarks(data.ayah.text)}

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Download, Eye, EyeOff, Play, X } from 
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
 import { DownloadDialog } from '@/components/quran/DownloadAudio'
+import { AYAH_SCALE, ReaderSettings, type AyahScale } from '@/components/quran/ReaderSettings'
 import { DEFAULT_RECITER } from '@/data/reciters'
 import { getBasmala, getPageLayout, getSurahList } from '@/data/quran'
 import { getTranslationSurah } from '@/data/translation'
@@ -42,6 +43,7 @@ export default function Mushaf() {
   const [revealed, setRevealed] = useState<Set<number>>(new Set())
   const [selected, setSelected] = useState<{ surah: number; ayah: number } | null>(null)
   const [downloadOpen, setDownloadOpen] = useState(false)
+  const [scale] = useStoredValue<AyahScale>('noor:ayah-scale', 'md')
   const [hint, setHint] = useState(false)
   const [showTranslation, setShowTranslation] = useStoredValue('noor:translation', false)
   const linesRef = useRef<HTMLDivElement | null>(null)
@@ -292,9 +294,17 @@ export default function Mushaf() {
                   </Link>
                 ) : null}
               </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <ReaderSettings preview={undefined} />
+                <span className="text-[11px] text-muted-foreground">حجم الخط: {scale === 'sm' ? 'صغير' : scale === 'lg' ? 'كبير' : 'متوسط'}</span>
+              </div>
               <div className="rule-gold my-3" aria-hidden />
 
-            <div ref={linesRef} className="mushaf-lines font-quran">
+            <div
+              ref={linesRef}
+              className="mushaf-lines font-quran"
+              style={{ fontSize: `calc(1rem * ${AYAH_SCALE[scale]})` }}
+            >
               {Array.from({ length: LINES_PER_PAGE }, (_, index) => index + 1).map((lineNumber) => {
                 const header = headers.rows.get(lineNumber)
                 const inlineSurah = headers.inline.get(lineNumber)
@@ -386,15 +396,15 @@ export default function Mushaf() {
             <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
               انتقل إلى صفحة
               <input
-                type="number"
-                min={1}
-                max={TOTAL_PAGES}
-                defaultValue={page}
+                type="text"
+                inputMode="numeric"
+                pattern="[٠-٩0-9]*"
+                defaultValue={toArabicDigits(page)}
                 key={page}
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter') return
                   const input = event.target as HTMLInputElement
-                  const target = Number(input.value)
+                  const target = Number(fromArabicDigits(input.value).replace(/[^0-9]/g, ''))
                   if (!target || target < 1 || target > TOTAL_PAGES) {
                     input.setCustomValidity(`النطاق من ١ إلى ${toArabicDigits(TOTAL_PAGES)}`)
                     input.reportValidity()

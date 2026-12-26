@@ -7,7 +7,7 @@ import { getSurah, getSurahList } from '@/data/quran'
 import { getTafsir } from '@/data/tafsir'
 import { MUYASSAR_CREDIT } from '@/data/sources'
 import { useAsyncData } from '@/hooks/useAsyncData'
-import { toArabicDigits } from '@/lib/arabic'
+import { localizeDigits, toArabicDigits } from '@/lib/arabic'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { useStoredValue } from '@/lib/storage'
 import { cn } from '@/lib/utils'
@@ -39,7 +39,7 @@ export default function Tafsir() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">التفسير</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">التفسير الميسَّر</h1>
+        <h1 className="mt-4 page-title">التفسير الميسَّر</h1>
         <p className="mt-3 text-[15px] text-muted-foreground">سورة {meta?.nameClean ?? '…'}</p>
       </header>
 
@@ -55,14 +55,14 @@ export default function Tafsir() {
         >
           {(list ?? []).map((item) => (
             <option key={item.number} value={item.number} className="bg-card">
-              {item.number}. {item.nameClean}
+              {toArabicDigits(item.number)}. {item.nameClean}
             </option>
           ))}
         </select>
         <div className="ms-auto flex min-w-[10rem] flex-1 items-center gap-3">
           <Progress value={progress} label="تقدّم السورة" className="flex-1" />
           <span className="text-xs text-muted-foreground">
-            {toArabicDigits(doneForSurah.length)} / {toArabicDigits(surah?.ayahs.length ?? 0)}
+            {toArabicDigits(doneForSurah.length)} من {toArabicDigits(surah?.ayahs.length ?? 0)}
           </span>
         </div>
       </div>
@@ -74,7 +74,9 @@ export default function Tafsir() {
       ) : (
         <ol className="mt-8 flex flex-col">
           {surah?.ayahs.map((ayah) => {
-            const text = tafsir?.ayahs.find((item) => item.n === ayah.n)?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
+            const entry = tafsir?.ayahs.find((item) => item.n === ayah.n)
+            const text = entry?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
+            const footnotes = entry?.footnotes ?? ''
             const isDone = doneForSurah.includes(ayah.n)
             const noteKey = `${surahNumber}:${ayah.n}`
             return (
@@ -86,6 +88,11 @@ export default function Tafsir() {
                   </span>
                 </div>
                 <p className="mt-3 max-w-[62ch] text-[15px] leading-8 text-foreground/80 text-pretty">{text}</p>
+                {footnotes ? (
+                  <p className="mt-2 border-s-2 border-gold/40 ps-3 text-[12px] leading-6 text-muted-foreground">
+                    {localizeDigits(footnotes)}
+                  </p>
+                ) : null}
                 <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{MUYASSAR_CREDIT}</p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">

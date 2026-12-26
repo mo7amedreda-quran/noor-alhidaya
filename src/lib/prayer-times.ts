@@ -1,9 +1,10 @@
 /**
- * حساب مواقيت الصلاة فلكيًا على الجهاز (بلا أي API وقت التشغيل).
- * الخوارزمية: زوايا الشمس والانحراف والميل على طريقة PrayTimes (MWL):
- * الفجر ١٨°، العشاء ١٧°، العصر (الشافعي) معامل ١، المغرب غروب الشمس.
- * الدقة في حدود دقيقة أو دقيقتين — والواجهة تنبّه للتحقق من المسجد.
+ * مواقيت الصلاة عبر مكتبة adhan: لكل بلد طريقته الرسمية (مصر: Egyptian،
+ * السعودية: UmmAlQura حيث العشاء = المغرب + ٩٠ دقيقة، الإمارات: Dubai،
+ * وغيرها MuslimWorldLeague)، والنتيجة تُعرض بتوقيت المدينة لا بتوقيت الجهاز.
  */
+import { CalculationMethod, Coordinates, PrayerTimes } from 'adhan'
+
 const DEG = Math.PI / 180
 const fixHour = (h: number) => ((h % 24) + 24) % 24
 
@@ -77,36 +78,49 @@ export function dayKeyIn(timeZone: string, at = new Date()): string {
   }
 }
 
-/**
- * مواقيت اليوم لتاريخ (YYYY-MM-DD) وإحداثيات ومنطقة زمنية للمدينة.
- * كل المواقيت تُحسب كَلَحَظات UTC ثم تُعرض بتوقيت المدينة، فالناتج واحد
- * مهما كان توقيت جهاز الزائر.
- */
-export function prayerTimes(dayKey: string, lat: number, lng: number, timeZone = 'UTC'): PrayerTime[] {
-  const [year, month, day] = dayKey.split('-').map(Number)
-  const jd = julian(year, month, day) - lng / (15 * 24)
-  const { decl, eqt } = sunPosition(jd)
-  const midDay = fixHour(12 - eqt)
+/** طرق الحساب المدعومة — تُطابق أسماء adhan. */
+export type CalcMethod = 'Egyptian' | 'UmmAlQura' | 'Dubai' | 'MuslimWorldLeague'
 
-  const raw: Record<PrayerKey, number> = {
-    fajr: sunAngleTime(18, lat, decl, midDay, 'before'),
-    sunrise: sunAngleTime(0.833, lat, decl, midDay, 'before'),
-    dhuhr: midDay,
-    asr: asrTime(lat, decl, midDay),
-    maghrib: sunAngleTime(0.833, lat, decl, midDay, 'after'),
-    isha: sunAngleTime(17, lat, decl, midDay, 'after'),
+export const METHOD_LABELS: Record<CalcMethod, string> = {
+  Egyptian: 'الهيئة المصرية العامة للمساحة',
+  UmmAlQura: 'أم القرى — مكة المكرمة',
+  Dubai: 'الهيئة العامة للشؤون الإسلامية بدبي',
+  MuslimWorldLeague: 'رابطة العالم الإسلامي',
+}
+
+/**
+ * مواقيت اليوم لتاريخ (YYYY-MM-DD) وإحداثيات ومنطقة زمنية وطريقة حساب البلد.
+ * كل المواقيت لَحَظات حقيقية تُعرض بتوقيت المدينة، فالناتج واحد مهما كان
+ * توقيت جهاز الزائر.
+ */
+export function prayerTimes(
+  dayKey: string,
+  lat: number,
+  lng: number,
+  timeZone = 'UTC',
+  method: CalcMethod = 'MuslimWorldLeague',
+  adjustments?: Partial<Record<PrayerKey, number>>,
+): PrayerTime[] {
+  const [year, month, day] = dayKey.split('-').map(Number)
+  const coordinates = new Coordinates(lat, lng)
+  const params = (CalculationMethod[method] ?? CalculationMethod.MuslimWorldLeague)()
+  // منتصف نهار اليوم المطلوب — يضمن أن الحساب داخل اليوم نفسه
+  const at = new Date(Date.UTC(year, month - 1, day, 12, 0, 0))
+  const times = new PrayerTimes(coordinates, at, params)
+
+  const shift = (key: PrayerKey, date: Date) => {
+    const minutes = adjustments?.[key]
+    return minutes ? new Date(date.getTime() + minutes * 60_000) : date
   }
 
-  // منتصف ليل اليوم المطلوب بتوقيت UTC، ثم نضيف الساعات الشمسية بعد تحويلها إلى UTC
-  const base = Date.UTC(year, month - 1, day)
-  return (Object.keys(raw) as PrayerKey[]).map((key) => {
-    const utcHours = raw[key] - lng / 15
-    return {
-      key,
-      label: LABELS[key],
-      date: new Date(base + Math.round(utcHours * 3_600_000)),
-    }
-  })
+  return [
+    { key: 'fajr', label: LABELS.fajr, date: shift('fajr', times.fajr) },
+    { key: 'sunrise', label: LABELS.sunrise, date: shift('sunrise', times.sunrise) },
+    { key: 'dhuhr', label: LABELS.dhuhr, date: shift('dhuhr', times.dhuhr) },
+    { key: 'asr', label: LABELS.asr, date: shift('asr', times.asr) },
+    { key: 'maghrib', label: LABELS.maghrib, date: shift('maghrib', times.maghrib) },
+    { key: 'isha', label: LABELS.isha, date: shift('isha', times.isha) },
+  ]
 }
 
 export interface NextPrayer {

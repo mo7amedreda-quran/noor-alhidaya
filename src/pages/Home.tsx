@@ -9,21 +9,22 @@ import { HeartState } from '@/components/home/HeartState'
 export default function Home() {
   return (
     <div className="pb-6">
-      <Intro />
-
-      <Container className="mt-10 sm:mt-12 lg:mt-8">
-        <SearchBand />
-      </Container>
-
-      <Container className="mt-14 sm:mt-16 lg:mt-10">
-        <div className="grid items-start gap-10 border-t border-border/60 pt-10 lg:grid-cols-2 lg:gap-12 lg:pt-10">
+      <Container>
+        <div className="grid gap-10 pt-12 sm:pt-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-12">
+          <Intro />
           <AyahOfDay />
-          <TodayAside />
         </div>
       </Container>
 
-      <Container className="mt-16 sm:mt-20 lg:mt-12">
-        <HeartState />
+      <Container className="mt-10 sm:mt-12 lg:mt-10">
+        <SearchBand />
+      </Container>
+
+      <Container className="mt-12 sm:mt-14 lg:mt-10">
+        <div className="grid items-start gap-10 border-t border-border/60 pt-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-14">
+          <TodayAside />
+          <HeartState />
+        </div>
       </Container>
 
       <Container className="mt-16 sm:mt-20 lg:mt-12">

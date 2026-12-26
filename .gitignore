@@ -1,5 +1,7 @@
-node_modules/
-dist/
-test-output/
-*.tsbuildinfo
-english_saheeh.json
+node_modules
+dist
+.DS_Store
+*.local
+.env
+.env.*
+test-output

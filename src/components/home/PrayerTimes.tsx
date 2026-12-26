@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CITIES, DEFAULT_CITY, getCity } from '@/data/cities'
-import { dayKeyIn, formatTime, nextPrayer, prayerTimes } from '@/lib/prayer-times'
+import { CITIES, detectDefaultCity, getCity } from '@/data/cities'
+import { toArabicDigits } from '@/lib/arabic'
+import { METHOD_LABELS, dayKeyIn, formatTime, nextPrayer, prayerTimes } from '@/lib/prayer-times'
 import { remainingLabel } from '@/lib/plural'
 import { todayKey } from '@/lib/date'
 import { useStoredValue } from '@/lib/storage'
 
 export function PrayerTimes() {
-  const [cityId, setCityId] = useStoredValue<string>('noor:city', DEFAULT_CITY)
+  const [cityId, setCityId] = useStoredValue<string>('noor:city', detectDefaultCity())
   const city = getCity(cityId)
   const [now, setNow] = useState(() => new Date())
   // يوم المدينة نفسها، لا يوم جهاز الزائر
@@ -19,8 +20,8 @@ export function PrayerTimes() {
   }, [])
 
   const times = useMemo(
-    () => prayerTimes(dayKey, city.lat, city.lng, city.timeZone),
-    [dayKey, city.lat, city.lng, city.timeZone],
+    () => prayerTimes(dayKey, city.lat, city.lng, city.timeZone, city.method, city.adjustments),
+    [dayKey, city.lat, city.lng, city.timeZone, city.method, city.adjustments],
   )
   const next = useMemo(
     () => nextPrayer(times, now, { lat: city.lat, lng: city.lng, timeZone: city.timeZone }),
@@ -48,7 +49,7 @@ export function PrayerTimes() {
         </select>
       </div>
 
-      <ul className="mt-3 flex flex-col gap-1">
+      <ul className="mt-2 flex flex-col">
         {times.map((time) => {
           const isNext = next?.prayer.key === time.key && !next.tomorrow
           return (
@@ -66,8 +67,8 @@ export function PrayerTimes() {
       </ul>
 
       {next ? (
-        <div className="mt-4 border-t border-border/70 pt-3">
-          <p className="font-display text-lg tabular-nums">
+        <div className="mt-3 border-t border-border/70 pt-2">
+          <p className="font-display text-lg leading-snug tabular-nums">
             <span className="text-foreground">
               {next.prayer.label} {formatTime(next.prayer.date, city.timeZone)}
             </span>
@@ -76,7 +77,12 @@ export function PrayerTimes() {
               متبقٍّ {remainingLabel(next.remainingMs)}
             </span>
           </p>
-          <p className="mt-1 text-[10px] leading-4 text-muted-foreground">توقيت تقريبي (±دقيقة)</p>
+          <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
+            طريقة الحساب: {METHOD_LABELS[city.method]}
+            {city.adjustments?.isha
+              ? ` — إزاحة معلنة: العشاء ${city.adjustments.isha > 0 ? '+' : '−'}${toArabicDigits(Math.abs(city.adjustments.isha))} دقائق حسب جدول الجهة`
+              : ' — دقة تقريبية (±٢ دقيقة)'}
+          </p>
         </div>
       ) : null}
     </div>

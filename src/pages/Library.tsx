@@ -1,5 +1,95 @@
-import { Placeholder } from '@/components/layout/Placeholder'
+import { Container } from '@/components/layout/Container'
+import { Link } from 'react-router-dom'
+import { getHadithIndex } from '@/data/hadith'
+import { useAsyncData } from '@/hooks/useAsyncData'
+import { toArabicDigits } from '@/lib/arabic'
+import { cn } from '@/lib/utils'
+
+/**
+ * المكتبة — فهرس لما هو موجود فعلًا في الموقع ومُسند إلى مصدره، لا وعودًا بكتب.
+ * كل بطاقة تفتح القسم الحقيقي الذي يحوي المحتوى.
+ */
+const SECTIONS = [
+  {
+    id: 'tafsir',
+    title: 'التفسير',
+    to: '/tafsir',
+    source: 'تفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف عبر QuranEnc.com (V1.0.1)',
+    detail: 'تفسير كل آية من سور المصحف الـ١١٤.',
+  },
+  {
+    id: 'hadith',
+    title: 'الحديث',
+    to: '/hadith',
+    source: 'HadeethEnc.com — الموسوعة الحديثية',
+    detail: 'الأحاديث بأبوابها ودرجاتها وشروحها.',
+  },
+  {
+    id: 'sira',
+    title: 'السيرة',
+    to: '/hadith',
+    source: 'باب «السيرة والتاريخ» في HadeethEnc',
+    detail: 'أحاديث السيرة والشمائل من المصدر نفسه.',
+  },
+  {
+    id: 'fiqh',
+    title: 'الفقه والعبادات',
+    to: '/hadith',
+    source: 'أبواب «الفقه وأصوله» و«العبادات» في HadeethEnc',
+    detail: 'أحاديث الأحكام والعبادات.',
+  },
+  {
+    id: 'adhkar',
+    title: 'الأذكار',
+    to: '/adhkar',
+    source: 'حصن المسلم — سعيد بن علي بن وهف القحطاني',
+    detail: 'أذكار الصباح والمساء والصلاة والنوم والأدعية.',
+  },
+]
 
 export default function Library() {
-  return <Placeholder title="المكتبة" description="قريبًا" />
+  const { data: index } = useAsyncData(() => getHadithIndex(), [])
+  const hadithTotal = index?.chunks.reduce((sum, chunk) => sum + chunk.ids.length, 0) ?? 0
+
+  const count = (id: string) => {
+    if (id === 'tafsir') return '١١٤ سورة'
+    if (id === 'adhkar') return '١٥٣ ذكرًا'
+    if (!index) return ''
+    const category = index.categories.find((item) =>
+      id === 'sira' ? item.title.includes('السيرة') : id === 'fiqh' ? item.title.includes('الفقه') : false,
+    )
+    return category ? `${toArabicDigits(category.count)} حديثًا` : `${toArabicDigits(hadithTotal)} حديثًا`
+  }
+
+  return (
+    <Container>
+      <header className="enter max-w-[62ch] pt-12 sm:pt-16">
+        <p className="eyebrow">قائمة القراءة</p>
+        <h1 className="mt-4 page-title">المكتبة</h1>
+        <p className="mt-3 text-[13px] leading-7 text-muted-foreground">
+          مجموعة مختارة من الكتب والمراجع، مرتّبة حسب الموضوع ليسهل الوصول إليها.
+        </p>
+      </header>
+
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        {SECTIONS.map((section) => (
+          <li key={section.id}>
+            <Link to={section.to} className={cn('surface focus-quiet block h-full p-5')}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-display text-[17px] font-bold">{section.title}</h2>
+                <span className="text-[11px] text-muted-foreground">{count(section.id)}</span>
+              </div>
+              <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{section.detail}</p>
+              <p className="mt-3 text-[11px] leading-5 text-gold">{section.source}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-8 max-w-[62ch] text-[12px] leading-6 text-muted-foreground">
+        لا نضيف كتابًا أو نبذة بلا مصدر معتمد وترخيص يسمح بإعادة النشر. كل ما هنا موجود فعلًا في الموقع
+        ويمكنك فتحه الآن.
+      </p>
+    </Container>
+  )
 }

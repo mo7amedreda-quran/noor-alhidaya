@@ -9,12 +9,27 @@ import {
   type HadithItem,
 } from '@/data/hadith'
 import { useAsyncData } from '@/hooks/useAsyncData'
-import { normalizeArabic, toArabicDigits } from '@/lib/arabic'
+import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { toggleFavorite, useFavorites } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 
 const VISIBLE_LIMIT = 25
+
+/** تصنيف الدرجة من نص HadeethEnc إلى ثلاث فئات للفلترة. */
+function gradeClass(grade: string): 'sahih' | 'hasan' | 'daif' | 'other' {
+  if (/ضعيف/.test(grade)) return 'daif'
+  if (/حسن/.test(grade)) return 'hasan'
+  if (/صحيح/.test(grade)) return 'sahih'
+  return 'other'
+}
+
+const GRADE_FILTERS = [
+  { id: 'all', label: 'كل الدرجات' },
+  { id: 'sahih', label: 'صحيح' },
+  { id: 'hasan', label: 'حسن' },
+  { id: 'daif', label: 'ضعيف' },
+] as const
 
 export default function Hadith() {
   const { data: index, loading, error } = useAsyncData(() => getHadithIndex(), [])
@@ -24,6 +39,7 @@ export default function Hadith() {
   const [items, setItems] = useState<HadithItem[]>([])
   const [itemsLoading, setItemsLoading] = useState(false)
   const [visible, setVisible] = useState(VISIBLE_LIMIT)
+  const [grade, setGrade] = useState<'all' | 'sahih' | 'hasan' | 'daif'>('all')
   const [open, setOpen] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const favorites = useFavorites()
@@ -120,19 +136,25 @@ export default function Hadith() {
     await copyHadith(text, '', '')
   }
 
-  const shown = items.slice(0, visible)
+  const filteredItems = useMemo(() => {
+    const seen = new Set<string>()
+    const unique = items.filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
+    return grade === 'all' ? unique : unique.filter((item) => gradeClass(item.grade) === grade)
+  }, [items, grade])
+
+  const shown = filteredItems.slice(0, visible)
   // العدد الفريد: مجموع معرّفات الحِزم (الفئات الأم تتقاطع، فلا نجمعها)
   const totalHadiths = index?.chunks.reduce((sum, chunk) => sum + chunk.ids.length, 0) ?? 0
 
   return (
     <Container>
       <header className="enter max-w-[62ch] pt-10 sm:pt-14">
-        <p className="eyebrow">الأحاديث</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">الأحاديث</h1>
+        <p className="eyebrow">السنة النبوية</p>
+        <h1 className="mt-4 page-title">الأحاديث</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
           {loading
             ? 'جارٍ التحميل…'
-            : `${toArabicDigits(totalHadiths)} حديثًا في ${toArabicDigits(index?.categories.length ?? 0)} بابًا — من HadeethEnc.com`}
+            : `${toArabicDigits(totalHadiths)} حديثًا فريدًا · ${toArabicDigits(index?.categories.length ?? 0)} بابًا (الحديث قد يظهر في أكثر من باب) — من HadeethEnc.com`}
         </p>
       </header>
 
@@ -144,7 +166,7 @@ export default function Hadith() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ابحث في نص الأحاديث…"
           aria-label="ابحث في نص الأحاديث"
-          className="w-full bg-transparent py-2 text-[15px] outline-none placeholder:text-muted-foreground/70"
+          className="w-full bg-transparent py-2 text-[15px] outline-none placeholder:text-muted-foreground/70 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
           <button
@@ -158,28 +180,71 @@ export default function Hadith() {
         ) : null}
       </div>
 
+      <div className="mt-4 grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-24">
       {!searchResults ? (
-        <div className="mt-4 flex max-h-[16rem] flex-wrap gap-2 overflow-y-auto">
-          {(index?.categories ?? []).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActive(item.id)}
-              aria-pressed={active === item.id}
-              className={cn(
-                'focus-quiet inline-flex min-h-11 items-center rounded-full border px-3.5 text-[13px] transition-colors',
-                active === item.id
-                  ? 'border-gold/60 text-foreground'
-                  : 'border-border text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {item.title}
-              <span className="ms-2 text-[11px] text-muted-foreground">{toArabicDigits(item.count)}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-3">
+          <label htmlFor="hadith-category" className="text-[12px] text-muted-foreground">
+            الباب
+          </label>
+          <select
+            id="hadith-category"
+            value={active ?? ''}
+            onChange={(event) => setActive(event.target.value || null)}
+            className="focus-quiet min-h-11 w-full cursor-pointer rounded-lg border border-input bg-card/40 px-3 text-[13px] text-foreground"
+          >
+            <option value="" className="bg-card">
+              اختر بابًا ({toArabicDigits(index?.categories.length ?? 0)} بابًا)
+            </option>
+            {(index?.categories ?? []).map((item) => (
+              <option key={item.id} value={item.id} className="bg-card">
+                {item.title} — {toArabicDigits(item.count)}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-2">
+            {(index?.categories ?? []).slice(0, 5).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActive(item.id)}
+                aria-pressed={active === item.id}
+                className={cn(
+                  'focus-quiet inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] transition-colors',
+                  active === item.id
+                    ? 'border-gold/60 text-foreground'
+                    : 'border-border text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
+      <div role="group" aria-label="تصفية بالدرجة" className="flex flex-wrap gap-2">
+        {GRADE_FILTERS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => setGrade(option.id)}
+            aria-pressed={grade === option.id}
+            className={cn(
+              'focus-quiet inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] transition-colors',
+              grade === option.id
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      </div>
+
+      <div className="min-w-0">
       {error ? <p className="mt-8 text-sm text-muted-foreground">تعذّر تحميل الأحاديث.</p> : null}
       {itemsLoading ? (
         <p role="status" aria-live="polite" className="mt-8 text-sm text-muted-foreground">
@@ -194,7 +259,7 @@ export default function Hadith() {
         <p className="mt-8 text-sm text-muted-foreground">لا نتائج لهذا البحث.</p>
       ) : null}
 
-      <div className="mt-4 flex max-w-[62ch] flex-col">
+      <div className="mt-4 flex max-w-[46rem] flex-col">
         {shown.map((item, index_) => {
           const favorite = favorites.some((f) => f.type === 'hadith' && f.id === item.id)
           return (
@@ -241,10 +306,24 @@ export default function Hadith() {
                 </button>
               </div>
 
-              <p className="mt-3 text-[12px] text-muted-foreground">
+              <p className="mt-3 text-[12px] leading-6 text-muted-foreground">
                 {item.grade ? <span className="text-foreground/80">{item.grade}</span> : null}
-                {item.grade && item.attribution ? <span className="mx-1.5 text-border">·</span> : null}
-                {item.attribution}
+                {item.reference ? (
+                  <>
+                    {item.grade ? <span className="mx-1.5 text-border">—</span> : null}
+                    <span>{localizeDigits(item.reference.split('\n')[0])}</span>
+                  </>
+                ) : item.attribution ? (
+                  <span>{localizeDigits(item.attribution)}</span>
+                ) : null}
+                <a
+                  href={`https://hadeethenc.com/ar/browse/hadith/${item.id}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="focus-quiet ms-2 text-primary underline underline-offset-4"
+                >
+                  المصدر
+                </a>
               </p>
               {item.explanation ? (
                 <>
@@ -268,15 +347,18 @@ export default function Hadith() {
         })}
       </div>
 
-      {items.length > visible ? (
+      {filteredItems.length > visible ? (
         <button
           type="button"
           onClick={() => setVisible((value) => value + VISIBLE_LIMIT)}
           className="focus-quiet mt-6 inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm text-foreground hover:border-gold/50"
         >
-          عرض المزيد ({toArabicDigits(items.length - visible)} باقٍ)
+          عرض المزيد ({toArabicDigits(filteredItems.length - visible)} باقٍ)
         </button>
       ) : null}
+
+      </div>
+      </div>
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">
         {notice ? (

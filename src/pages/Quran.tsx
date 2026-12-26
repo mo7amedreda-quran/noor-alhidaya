@@ -102,7 +102,7 @@ export default function Quran() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">المصحف</p>
-        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">فهرس السور</h1>
+        <h1 className="mt-4 page-title">فهرس السور</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
           {totalAyahs ? `${toArabicDigits(114)} سورة · ${ayahsLabel(totalAyahs)}` : '١١٤ سورة'}
         </p>
