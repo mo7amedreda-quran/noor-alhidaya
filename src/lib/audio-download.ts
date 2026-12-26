@@ -341,10 +341,9 @@ async function pickDiskFile(fileName: string): Promise<DiskWriter | null> {
       abort: () => writable.abort(),
     }
   } catch (error) {
-    // المستخدم أغلق نافذة الحفظ، أو المتصفح رفض الإذن: يُلغى التحميل ويُبلَّغ المستخدم
-    if (error instanceof DOMException && (error.name === 'AbortError' || error.name === 'NotAllowedError')) {
-      throw error
-    }
+    // المستخدم أغلق نافذة الحفظ بنفسه: يُلغى التحميل ويُبلَّغ المستخدم
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    // المتصفح رفض الإذن أو انتهت المهلة: نكمل بالمسار العادي (تنزيل عادي للملف)
     // مهلة أو رفض من المتصفح: نكمل بالمسار العادي (تنزيل عادي للملف)
     return null
   }
