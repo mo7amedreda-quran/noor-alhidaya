@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const ctx = await b.newContext({ viewport: { width: 420, height: 1300 }, locale: 'ar-EG', deviceScaleFactor: 2 })
+const page = await ctx.newPage()
+await page.goto('http://127.0.0.1:4173/noor-alhidaya/#/mushaf/48', { waitUntil: 'networkidle' })
+await page.waitForSelector('.mushaf-lines')
+await page.waitForTimeout(900)
+const box = await page.locator('.mushaf-lines').boundingBox()
+await page.screenshot({ path: 'test-output/long-ayah-48.png', clip: { x: box.x, y: box.y, width: box.width, height: Math.min(box.height, 700) } })
+const txt = await page.locator('.mushaf-lines').innerText()
+const i = txt.indexOf('٢٨٢')
+console.log('around marker 282:', JSON.stringify(txt.slice(Math.max(0, i - 120), i + 12)))
+await b.close()

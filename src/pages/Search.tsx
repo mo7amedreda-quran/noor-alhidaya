@@ -1,0 +1,210 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Search as SearchIcon, X } from 'lucide-react'
+import { Container } from '@/components/layout/Container'
+import { getSurahList, searchAyat } from '@/data/quran'
+import type { AyahSearchHit } from '@/data/types'
+import { toArabicDigits } from '@/lib/arabic'
+import { highlightMatches, rootLabel } from '@/lib/highlight'
+import { stripStandaloneMarks } from '@/lib/quran-text'
+
+const SUGGESTIONS = ['الصبر', 'الرحمة', 'التقوى', 'الشكر', 'التوكل']
+
+export default function Search() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = searchParams.get('q') ?? ''
+  const [draft, setDraft] = useState(query)
+  const [hits, setHits] = useState<AyahSearchHit[] | null>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const [surahFilter, setSurahFilter] = useState('')
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const { data: surahs } = useAsyncDataSafe()
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (trimmed.length < 2) {
+      setHits(null)
+      return
+    }
+    let alive = true
+    setStatus('loading')
+    searchAyat(trimmed, 200)
+      .then((results) => {
+        if (!alive) return
+        setHits(results)
+        setStatus('idle')
+      })
+      .catch(() => alive && setStatus('error'))
+    return () => {
+      alive = false
+    }
+  }, [query])
+
+  // عدّ النتائج لكل كلمة مقترحة (يُحسب مرة واحدة)
+  useEffect(() => {
+    let alive = true
+    Promise.all(SUGGESTIONS.map((word) => searchAyat(word, 400).then((list) => [word, list.length] as const)))
+      .then((pairs) => {
+        if (alive) setCounts(Object.fromEntries(pairs))
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const filtered = useMemo(() => {
+    if (!hits) return null
+    return surahFilter ? hits.filter((hit) => String(hit.surah) === surahFilter) : hits
+  }, [hits, surahFilter])
+
+  const submit = (value: string) => setSearchParams(value ? { q: value } : {})
+  const root = rootLabel(query)
+
+  return (
+    <Container>
+      <header className="enter max-w-[62ch] pt-12 sm:pt-16">
+        <p className="eyebrow">البحث</p>
+        <h1 className="mt-4 text-[1.9rem] sm:text-[2.4rem]">ابحث في المصحف</h1>
+      </header>
+
+      <form
+        className="mt-8 flex items-center gap-3 border-b border-gold/25 pb-3 focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit(draft.trim())
+        }}
+      >
+        <SearchIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        <input
+          ref={inputRef}
+          type="search"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="اكتب كلمة أو جزءًا من آية…"
+          aria-label="بحث في آيات المصحف"
+          className="w-full bg-transparent py-2 text-lg outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
+        />
+        {draft ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft('')
+              inputRef.current?.focus()
+            }}
+            aria-label="مسح كلمة البحث"
+            className="focus-quiet inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        ) : null}
+        <button type="submit" className="focus-quiet inline-flex min-h-11 shrink-0 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground">
+          ابحث
+        </button>
+      </form>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-muted-foreground">جرّب:</span>
+        {SUGGESTIONS.map((word) => (
+          <button
+            key={word}
+            type="button"
+            onClick={() => {
+              setDraft(word)
+              submit(word)
+            }}
+            className="focus-quiet inline-flex min-h-11 items-center rounded-full border border-border px-3.5 text-muted-foreground hover:text-foreground"
+          >
+            {word}
+            {counts[word] !== undefined ? (
+              <span dir="ltr" className="ms-1.5 tabular-nums text-[10px] opacity-70">
+                {counts[word]}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-8" aria-live="polite">
+        {status === 'loading' ? <p className="text-sm text-muted-foreground">جارٍ البحث…</p> : null}
+        {status === 'error' ? <p className="text-sm text-muted-foreground">تعذّر البحث الآن.</p> : null}
+
+        {filtered ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-foreground/85">
+              {filtered.length
+                ? `${toArabicDigits(filtered.length)} نتيجة`
+                : 'لا نتائج للبحث'}
+            </p>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              السورة
+              <select
+                value={surahFilter}
+                onChange={(event) => setSurahFilter(event.target.value)}
+                className="focus-quiet rounded-md border border-border bg-transparent px-2 py-1 text-xs text-foreground"
+              >
+                <option value="" className="bg-card">
+                  كل السور
+                </option>
+                {(surahs ?? []).map((surah) => (
+                  <option key={surah.number} value={surah.number} className="bg-card">
+                    {surah.nameClean}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        ) : null}
+
+        {filtered && filtered.length ? (
+          <ul className="mt-4 flex flex-col">
+            {filtered.map((hit) => {
+              const displayText = stripStandaloneMarks(hit.text)
+              return (
+              <li key={`${hit.surah}-${hit.ayah}`} className="border-b border-border/60 py-5">
+                <Link to={`/quran/${hit.surah}?ayah=${hit.ayah}`} className="focus-quiet block">
+                  <p className="ayah-text-sm line-clamp-3 text-foreground">
+                    {highlightMatches(displayText, query).findIndex((part) => part.match) > 0 ? '… ' : ''}
+                    {highlightMatches(displayText, query).map((part, index) =>
+                      part.match ? (
+                        <span key={index} className="rounded bg-primary-soft px-0.5 text-primary">
+                          {part.text}
+                        </span>
+                      ) : (
+                        <span key={index}>{part.text}</span>
+                      ),
+                    )}
+                  </p>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                    <span>
+                      سورة {hit.surahName} — الآية {toArabicDigits(hit.ayah)}
+                    </span>
+                    <span className="text-primary underline decoration-primary/25 underline-offset-4">
+                      افتح في المصحف
+                    </span>
+                  </p>
+                </Link>
+              </li>
+              )
+            })}
+          </ul>
+        ) : null}
+      </div>
+    </Container>
+  )
+}
+
+function useAsyncDataSafe() {
+  const [data, setData] = useState<Awaited<ReturnType<typeof getSurahList>> | null>(null)
+  useEffect(() => {
+    let alive = true
+    getSurahList()
+      .then((list) => alive && setData(list))
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [])
+  return { data }
+}

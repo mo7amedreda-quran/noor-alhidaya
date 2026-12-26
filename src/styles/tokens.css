@@ -1,0 +1,91 @@
+/* =============================================================
+   نور الهداية — رموز التصميم (Design Tokens)
+   الشرح البشري: src/design/design-system.md
+   كل لون هنا بصيغة HSL (بدون hsl) لأن Tailwind يلفّها.
+   القاعدة: الزمردي الغامق هو الأساس، والذهبي للخطوط والحدود فقط.
+   ============================================================= */
+
+:root {
+  /* الخطوط: كوفي حديث للعناوين، نسخ نظيف للنصوص، وخط المصحف للآيات */
+  --font-sans: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  --font-display: 'Noto Kufi Arabic', 'Noto Naskh Arabic', sans-serif;
+  --font-quran: 'Amiri Quran', 'Noto Naskh Arabic', serif;
+
+  /* الوضع النهاري: ورق عاجي + حبر زمردي داكن + ذهب للحواف */
+  --background: 42 34% 96%;
+  --foreground: 168 24% 10%;
+
+  --card: 42 40% 98%;
+  --card-foreground: 168 24% 10%;
+  --popover: 42 40% 98%;
+  --popover-foreground: 168 24% 10%;
+
+  --primary: 158 55% 24%;
+  --primary-foreground: 42 40% 98%;
+  --primary-soft: 158 28% 91%;
+
+  --secondary: 42 22% 91%;
+  --secondary-foreground: 168 22% 14%;
+
+  --muted: 42 20% 92%;
+  --muted-foreground: 168 10% 32%;
+
+  --accent: 42 24% 88%;
+  --accent-foreground: 168 24% 12%;
+
+  --gold: 38 55% 33%;
+  --gold-soft: 40 46% 88%;
+  --gold-foreground: 38 55% 14%;
+
+  --destructive: 0 62% 44%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 40 16% 84%;
+  --input: 40 14% 55%;
+  --ring: 158 55% 24%;
+
+  --radius: 0.75rem;
+
+  --shadow-soft: 0 1px 2px hsl(168 24% 10% / 0.04);
+  --shadow-raised: 0 18px 50px -30px hsl(168 24% 10% / 0.35);
+  --shadow-gold: 0 0 0 1px hsl(var(--gold) / 0.25);
+}
+
+.dark {
+  /* الوضع الليلي: زمردي عميق جدًا + عاجي دافئ + ذهبي هادئ */
+  --background: 168 36% 4%;
+  --foreground: 40 18% 92%;
+
+  --card: 168 28% 7%;
+  --card-foreground: 40 18% 92%;
+  --popover: 168 28% 7%;
+  --popover-foreground: 40 18% 92%;
+
+  --primary: 158 42% 52%;
+  --primary-foreground: 168 40% 5%;
+  --primary-soft: 158 26% 13%;
+
+  --secondary: 168 16% 12%;
+  --secondary-foreground: 40 16% 90%;
+
+  --muted: 168 14% 10%;
+  --muted-foreground: 160 10% 73%;
+
+  --accent: 168 18% 14%;
+  --accent-foreground: 40 16% 94%;
+
+  --gold: 40 44% 62%;
+  --gold-soft: 40 26% 13%;
+  --gold-foreground: 40 44% 92%;
+
+  --destructive: 0 55% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 168 14% 14%;
+  --input: 168 10% 38%;
+  --ring: 158 42% 52%;
+
+  --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.35);
+  --shadow-raised: 0 24px 60px -34px hsl(0 0% 0% / 0.9);
+  --shadow-gold: 0 0 0 1px hsl(var(--gold) / 0.18);
+}

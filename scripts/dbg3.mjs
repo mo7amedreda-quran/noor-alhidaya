@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 1000 } })
+await p.goto('http://127.0.0.1:4173/noor-alhidaya/#/mushaf/12', { waitUntil: 'networkidle' })
+await p.waitForSelector('.mushaf-lines')
+await p.waitForTimeout(600)
+const lines = await p.$$eval('.mushaf-lines > *', (els) => els.map((e) => ({ tag: e.tagName, cls: e.className, text: (e.textContent || '').slice(0, 60), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width, left: Math.round(e.getBoundingClientRect().left) })))
+console.log(JSON.stringify(lines, null, 1))
+const fs = await p.$eval('.mushaf-lines', (e) => getComputedStyle(e).fontSize)
+console.log('font-size', fs)
+await b.close()

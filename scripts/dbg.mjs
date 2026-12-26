@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 900 } })
+p.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text().slice(0,200)) })
+p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,300)))
+await p.goto('http://127.0.0.1:4173/noor-alhidayah/#/quran/2', { waitUntil: 'networkidle' })
+await p.waitForTimeout(1500)
+console.log('TITLE', await p.title())
+const names = await p.$$eval('button, select', els => els.slice(0,40).map(e => (e.tagName+':'+(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,30))))
+console.log(names.join('\n'))
+console.log('BODYLEN', (await p.locator('body').innerText()).length)
+await b.close()

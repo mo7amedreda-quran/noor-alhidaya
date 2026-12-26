@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CITIES, DEFAULT_CITY, getCity } from '@/data/cities'
+import { dayKeyIn, formatTime, nextPrayer, prayerTimes } from '@/lib/prayer-times'
+import { remainingLabel } from '@/lib/plural'
+import { todayKey } from '@/lib/date'
+import { useStoredValue } from '@/lib/storage'
+
+export function PrayerTimes() {
+  const [cityId, setCityId] = useStoredValue<string>('noor:city', DEFAULT_CITY)
+  const city = getCity(cityId)
+  const [now, setNow] = useState(() => new Date())
+  // يوم المدينة نفسها، لا يوم جهاز الزائر
+  const dayKey = dayKeyIn(city.timeZone, now)
+
+  useEffect(() => {
+    // العدّاد يتحدّث كل دقيقة؛ الدقائق كافية للعرض و""أخف للجهاز""
+    const timer = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const times = useMemo(
+    () => prayerTimes(dayKey, city.lat, city.lng, city.timeZone),
+    [dayKey, city.lat, city.lng, city.timeZone],
+  )
+  const next = useMemo(
+    () => nextPrayer(times, now, { lat: city.lat, lng: city.lng, timeZone: city.timeZone }),
+    [times, now, city.lat, city.lng, city.timeZone],
+  )
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="eyebrow">الصلاة</p>
+        <label className="sr-only" htmlFor="city-select">
+          المدينة
+        </label>
+        <select
+          id="city-select"
+          value={cityId}
+          onChange={(event) => setCityId(event.target.value)}
+          className="focus-quiet max-w-[7.5rem] cursor-pointer rounded-md bg-transparent py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+        >
+          {CITIES.map((option) => (
+            <option key={option.id} value={option.id} className="bg-card text-foreground">
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <ul className="mt-3 flex flex-col gap-1">
+        {times.map((time) => {
+          const isNext = next?.prayer.key === time.key && !next.tomorrow
+          return (
+            <li
+              key={time.key}
+              className={`-mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-0.5 text-[13px] ${
+                isNext ? 'bg-primary-soft/60 font-semibold text-foreground' : 'text-muted-foreground'
+              }`}
+            >
+              <span>{time.label}</span>
+              <span className="tabular-nums">{formatTime(time.date, city.timeZone)}</span>
+            </li>
+          )
+        })}
+      </ul>
+
+      {next ? (
+        <div className="mt-4 border-t border-border/70 pt-3">
+          <p className="font-display text-lg tabular-nums">
+            <span className="text-foreground">
+              {next.prayer.label} {formatTime(next.prayer.date, city.timeZone)}
+            </span>
+            <span className="mx-1.5 text-border">—</span>
+            <span className={next.remainingMs < 15 * 60_000 ? 'text-primary' : 'text-foreground/80'}>
+              متبقٍّ {remainingLabel(next.remainingMs)}
+            </span>
+          </p>
+          <p className="mt-1 text-[10px] leading-4 text-muted-foreground">توقيت تقريبي (±دقيقة)</p>
+        </div>
+      ) : null}
+    </div>
+  )
+}

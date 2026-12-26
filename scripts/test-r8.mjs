@@ -1,0 +1,21 @@
+import { chromium } from 'playwright'
+const base = 'http://127.0.0.1:4173/noor-alhidaya/'
+const browser = await chromium.launch()
+const errors = []
+const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, locale: 'ar-EG' })
+const page = await ctx.newPage()
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 90)) })
+page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message.slice(0, 90)))
+await page.goto(base + '#/hadith', { waitUntil: 'networkidle' })
+await page.waitForTimeout(1200)
+const text = await page.locator('body').innerText()
+console.log('hadith page chars:', text.length, '| has categories:', text.includes('العقيدة'), '| has grade:', text.includes('صحيح') || text.includes('حسن'))
+await page.screenshot({ path: 'test-output/r8-hadith.png' })
+await page.getByRole('button', { name: 'الشرح' }).first().click()
+await page.waitForTimeout(500)
+await page.screenshot({ path: 'test-output/r8-hadith-explained.png' })
+await page.goto(base + '#/', { waitUntil: 'networkidle' })
+await page.waitForTimeout(1000)
+await page.screenshot({ path: 'test-output/r8-home-1920.png', fullPage: true })
+console.log('ERRORS:', errors.length ? errors.slice(0, 3) : 'none')
+await browser.close()

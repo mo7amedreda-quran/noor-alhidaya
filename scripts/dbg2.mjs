@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 900 } })
+await p.goto('http://127.0.0.1:4173/noor-alhidaya/#/quran', { waitUntil: 'networkidle' })
+await p.waitForTimeout(1200)
+console.log('HEADER:', (await p.locator('header').first().innerText()).replace(/\n+/g,' | '))
+await p.screenshot({ path: 'test-output/clean-quran.png' })
+await p.goto('http://127.0.0.1:4173/noor-alhidaya/#/mushaf/604', { waitUntil: 'networkidle' })
+await p.waitForTimeout(800)
+console.log('M604:', (await p.locator('.mushaf-flow').innerText()).slice(0,180).replace(/\n+/g,' '))
+await p.screenshot({ path: 'test-output/mushaf-604.png' })
+await b.close()
