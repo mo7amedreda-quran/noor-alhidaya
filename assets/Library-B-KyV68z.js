@@ -1,0 +1,1 @@
+import{j as r}from"./index-Dt0t9IYX.js";import{P as t}from"./Placeholder-2HXoE1m2.js";import"./react-iMk3HkF5.js";import"./icons-Bbyf2_Cj.js";function p(){return r.jsx(t,{title:"المكتبة",description:"قريبًا"})}export{p as default};
