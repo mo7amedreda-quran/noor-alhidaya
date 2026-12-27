@@ -1,50 +1,47 @@
-# نور الهداية
+# نور الهداية — Noor al-Hidayah
 
-منصة عربية للقرآن الكريم وتفسيره والأذكار — React + Vite + Tailwind + مكوّنات shadcn/ui،
-عربية RTL بالكامل، وضع ليلي/نهاري، بلا حسابات ولا إعلانات.
+منصة عربية هادئة للقرآن وتفسيره وأذكاره: المصحف كاملًا (٦٠٤ صفحات)، تفسير آية بآية بثلاثة مصادر، الأحاديث، الأذكار، الإذاعة والتلاوات، الختمة، ومواقيت الصلاة.
 
 ## التشغيل
 
 ```bash
 npm install
 npm run dev      # تطوير
-npm run build    # بناء إنتاجي (tsc + vite)
-npm run preview  # معاينة البناء
+npm run build    # بناء إلى dist/
 ```
+
+النشر على GitHub Pages من مجلد `dist/` على الفرع `gh-pages`، والموقع: <https://mo7amedreda-quran.github.io/noor-alhidaya/>
 
 ## البنية
 
+- `src/pages` — صفحات المسارات (React 18 + Vite + Tailwind، RTL، ثيم فاتح/غامق).
+- `src/components` — مكوّنات الواجهة (المصحف، التلاوة، المواقيت…).
+- `src/lib` — منطق خالص: حساب المواقيت (adhan)، البحث، التخزين المحلي، معالجة النص القرآني.
+- `src/data` — بيانات الإسناد والقرّاء والمدن وبيانات ثابتة أخرى.
+- `public/data` — بيانات المحتوى المنزّلة (المصحف، التفسير، الأحاديث، الأذكار، الصوت).
+- `scripts` — سكربتات جلب البيانات والبناء والفحص.
+
+## المصادر والتراخيص
+
+كل نص ديني في الموقع منزّل من مصدره ومُعروض دون تعديل، ومصدره ونسبته ظاهران للمستخدم في صفحة «المصادر»:
+
+| المحتوى | المصدر | الترخيص |
+|---|---|---|
+| نص المصحف | Tanzil.net عبر alquran.cloud | CC BY 3.0 |
+| التفسير الميسر | مجمع الملك فهد عبر QuranEnc.com (V1.0.1) | شروط QuranEnc |
+| تفسير السعدي | QuranEnc.com (`arabic_saadi`) | شروط QuranEnc |
+| تفسير ابن كثير | مركز تفسير للدراسات القرآنية (tafsir.net) | CC BY 4.0 |
+| الأحاديث | HadeethEnc.com | شروط HadeethEnc |
+| الأذكار | حصن المسلم — القحطاني | نصوص بأسانيدها |
+| التلاوات والإذاعة | MP3Quran.net / alquran.cloud | حسب كل مصدر |
+
+## الفحوص
+
+```bash
+node scripts/test-final-clicks.mjs   # فحوص وظيفية
+node scripts/test-final-a11y.mjs     # axe على ٣٠ زوج صفحة/ثيم
 ```
-src/
-  design/design-system.md   نظام التصميم (اقرأه قبل أي واجهة)
-  styles/tokens.css         رموز الألوان والخطوط (متغيرات CSS)
-  styles/fonts.css          خطوط محلية مولّدة بـ scripts/fetch-fonts.py
-  data/                     طبقة البيانات + README يشرح شكل كل ملف
-  components/ui             Button, Card, Input, Badge, Separator, Skeleton, Progress
-  components/layout         Container, Header, Nav, Footer, SectionTitle, Placeholder
-  components/shared         TasbihCounter
-  components/home           Intro, AyahOfDay, TodayAside, HeartState, SearchBand, SectionsIndex
-  pages/                    صفحة لكل قسم (الفارغة تستخدم Placeholder)
-  routes.tsx                مصدر الحقيقة الوحيد للمسارات
-public/
-  data/                     JSON المحتوى (مصحف، تفسير، أذكار)
-  icons/, favicon.svg, manifest.webmanifest, sw.js
-scripts/
-  prepare-data.py           بناء بيانات المصحف والتفسير والأذكار
-  fetch-fonts.py            تنزيل الخطوط وتوليد fonts.css
-  make-icons.py             توليد أيقونات PWA
-  shoot*.mjs, probe*.mjs    لقطات وفحص آلي بـ Playwright
-CONTRACT.md                 قواعد الكتابة للبوتات (إلزامية)
-```
 
-## الحالة
+## الخصوصية
 
-- ✅ الأساس: الثيم، الخطوط، المكوّنات، الراوتر، PWA (manifest + service worker)، المسبحة.
-- ✅ البيانات: ١١٤ سورة (٦٢٣٦ آية) + التفسير الميسر + ١٥٣ ذكرًا ودعاءً.
-- ✅ الصفحة الرئيسية كاملة.
-- ⏳ باقي الصفحات: Placeholder جاهز للبناء فوقه.
-- ⏳ مؤجّل: خطة الختمة، مشاركة الآية كصورة، وضع الحفظ، صدقة على روح (خدمات ومكوّنات).
-
-## النشر
-
-لم يُنشر شيء. النشر على GitHub Pages يحتاج موافقة صاحب المشروع أولًا (`base: './'` جاهز لذلك).
+لا حسابات ولا تتبّع. كل الإعدادات والمفضلة والملاحظات تُحفظ في `localStorage` على جهاز المستخدم فقط.

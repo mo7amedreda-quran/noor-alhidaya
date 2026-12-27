@@ -31,14 +31,26 @@ export default function Sources() {
               <dt className="text-foreground/70">سطر النسبة</dt>
               <dd className="text-foreground/85">«{item.credit}»</dd>
             </dl>
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="focus-quiet mt-3 inline-flex min-h-11 items-center text-[12px] text-primary underline underline-offset-4"
-            >
-              موقع المصدر
-            </a>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="focus-quiet inline-flex min-h-11 items-center text-[12px] text-primary underline underline-offset-4"
+              >
+                موقع المصدر
+              </a>
+              {item.licenseUrl ? (
+                <a
+                  href={item.licenseUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="focus-quiet inline-flex min-h-11 items-center text-[12px] text-primary underline underline-offset-4"
+                >
+                  نص الرخصة
+                </a>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>

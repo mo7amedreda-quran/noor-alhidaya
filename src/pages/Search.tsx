@@ -181,7 +181,7 @@ export default function Search() {
 
         {filtered ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-foreground/85">
+            <p role="status" aria-live="polite" className="text-sm text-foreground/85">
               {filtered.length
                 ? `${toArabicDigits(filtered.length)} نتيجة`
                 : 'لا نتائج للبحث'}

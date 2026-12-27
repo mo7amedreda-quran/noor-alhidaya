@@ -47,6 +47,8 @@ export const ATTRIBUTIONS: {
   license: string
   credit: string
   url: string
+  /** رابط الرخصة نفسها — شرط CC BY */
+  licenseUrl?: string
 }[] = [
   {
     name: 'المصحف',
@@ -56,6 +58,7 @@ export const ATTRIBUTIONS: {
     license: 'رخصة المشاع الإبداعي CC BY 3.0 مع نسبة المصدر',
     credit: 'نص المصحف بالرسم العثماني من مشروع تنزيل Tanzil.net، ويُعرض دون أي تعديل.',
     url: 'https://tanzil.net',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
   },
   {
     name: 'التفسير الميسر',
@@ -66,6 +69,29 @@ export const ATTRIBUTIONS: {
       'شروط إعادة النشر لدى QuranEnc.com (ليست Creative Commons): النشر دون تعديل، مع ذكر الناشر والمصدر ورقم الإصدار',
     credit: MUYASSAR_CREDIT,
     url: 'https://quranenc.com',
+    licenseUrl: 'https://quranenc.com/ar/browse/terms',
+  },
+  {
+    name: 'تفسير السعدي',
+    source: 'تفسير السعدي (تيسير الكريم الرحمن)',
+    publisher: 'عبد الرحمن بن ناصر السعدي، عبر QuranEnc.com',
+    version: 'arabic_saadi',
+    license:
+      'شروط إعادة النشر لدى QuranEnc.com: النشر دون تعديل، مع ذكر الناشر والمصدر ورقم الإصدار',
+    credit: 'تفسير السعدي — عبر QuranEnc.com، بلا تعديل.',
+    url: 'https://quranenc.com',
+    licenseUrl: 'https://quranenc.com/ar/browse/terms',
+  },
+  {
+    name: 'تفسير ابن كثير',
+    source: 'تفسير القرآن العظيم — ٦٢٣٦ آية كاملة',
+    publisher: 'إسماعيل بن عمر ابن كثير، عن قاعدة بيانات مركز تفسير للدراسات القرآنية (tafsir.net)',
+    version: 'قاعدة tafsir-mcp-data',
+    license: 'Creative Commons Attribution 4.0 (CC BY 4.0) — نسبة المركز مع رابط الرخصة',
+    credit:
+      'تفسير ابن كثير — قاعدة بيانات مركز تفسير للدراسات القرآنية (tafsir.net)، رخصة CC BY 4.0، بلا تعديل.',
+    url: 'https://tafsir.net',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
   {
     name: 'الأحاديث',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CITIES, detectDefaultCity, getCity } from '@/data/cities'
 import { toArabicDigits } from '@/lib/arabic'
-import { METHOD_LABELS, dayKeyIn, formatTime, nextPrayer, prayerTimes, supportsTimeZones } from '@/lib/prayer-times'
+import { METHOD_LABELS, type CalcMethod, dayKeyIn, formatTime, nextPrayer, prayerTimes, supportsTimeZones } from '@/lib/prayer-times'
 import { remainingLabel } from '@/lib/plural'
 import { todayKey } from '@/lib/date'
 import { useStoredValue } from '@/lib/storage'
@@ -19,9 +19,12 @@ export function PrayerTimes() {
     return () => window.clearInterval(timer)
   }, [])
 
+  // طريقة الحساب: من الإعدادات لو اختار المستخدم طريقة، وإلا طريقة البلد
+  const [methodOverride] = useStoredValue<string>('noor:prayer-method', 'auto')
+  const method: CalcMethod = (methodOverride === 'auto' ? city.method : methodOverride) as CalcMethod
   const times = useMemo(
-    () => prayerTimes(dayKey, city.lat, city.lng, city.timeZone, city.method, city.adjustments),
-    [dayKey, city.lat, city.lng, city.timeZone, city.method, city.adjustments],
+    () => prayerTimes(dayKey, city.lat, city.lng, city.timeZone, method, city.adjustments),
+    [dayKey, city.lat, city.lng, city.timeZone, method, city.adjustments],
   )
   const next = useMemo(
     () => nextPrayer(times, now, { lat: city.lat, lng: city.lng, timeZone: city.timeZone }),
@@ -86,7 +89,7 @@ export function PrayerTimes() {
             </span>
           </p>
           <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
-            طريقة الحساب: {METHOD_LABELS[city.method]}
+            طريقة الحساب: {METHOD_LABELS[method]}
             {city.adjustments?.isha
               ? ` — إزاحة معلنة: العشاء ${city.adjustments.isha > 0 ? '+' : '−'}${toArabicDigits(Math.abs(city.adjustments.isha))} دقائق حسب جدول الجهة`
               : ' — دقة تقريبية (±٢ دقيقة)'}

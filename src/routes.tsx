@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { BookOpen, Bookmark, HandHeart, Heart, Library, Mic2, MoonStar, Radio, ScrollText, Search, Sparkles } from 'lucide-react'
+import { BookOpen, Bookmark, HandHeart, Heart, Library, Mic2, MoonStar, Radio, ScrollText, Search, Sparkles, Settings as SettingsIcon } from 'lucide-react'
 import { lazyWithRetry } from './lib/lazy'
 
 // كل صفحة في حزمة مستقلة: الصفحة الرئيسية تتحمّل أولًا، والباقي عند الطلب
@@ -18,6 +18,7 @@ const Sadaqa = lazyWithRetry(() => import('./pages/Sadaqa'))
 const Khatma = lazyWithRetry(() => import('./pages/Khatma'))
 const Reciters = lazyWithRetry(() => import('./pages/Reciters'))
 const Sources = lazyWithRetry(() => import('./pages/Sources'))
+const Settings = lazyWithRetry(() => import('./pages/Settings'))
 
 export interface RouteItem {
   path: string
@@ -152,6 +153,16 @@ export const ALL_ROUTES: RouteItem[] = [
     icon: Bookmark,
     element: <Khatma />,
     inNav: true,
+    inFooter: true,
+    status: 'ready',
+  },
+  {
+    path: '/settings',
+    label: 'الإعدادات',
+    description: 'المظهر وحجم خط المصحف والقارئ الافتراضي وطريقة حساب المواقيت.',
+    icon: SettingsIcon,
+    element: <Settings />,
+    inNav: false,
     inFooter: true,
     status: 'ready',
   },
