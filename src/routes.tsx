@@ -78,7 +78,7 @@ export const ALL_ROUTES: RouteItem[] = [
   },
   {
     path: '/radio',
-    label: 'الراديو',
+    label: 'الإذاعة',
     description: 'بث مباشر لإذاعات القرآن.',
     icon: Radio,
     element: <RadioPage />,

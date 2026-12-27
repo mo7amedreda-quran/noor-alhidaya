@@ -11,6 +11,13 @@ import { cn } from '@/lib/utils'
  */
 const SECTIONS = [
   {
+    id: 'mushaf',
+    title: 'المصحف',
+    to: '/quran',
+    source: 'نص المصحف بالرسم العثماني — مشروع تنزيل Tanzil.net',
+    detail: '١١٤ سورة، مع الفهرس والمصحف بالصفحات.',
+  },
+  {
     id: 'tafsir',
     title: 'التفسير',
     to: '/tafsir',
@@ -19,7 +26,7 @@ const SECTIONS = [
   },
   {
     id: 'hadith',
-    title: 'الحديث',
+    title: 'الأحاديث',
     to: '/hadith?category=2',
     source: 'HadeethEnc.com — الموسوعة الحديثية',
     detail: 'أحاديث علوم الحديث ومصطلحه، بأبوابها ودرجاتها وشروحها.',
@@ -55,8 +62,9 @@ export default function Library() {
   const SECTION_CATEGORY: Record<string, string> = { hadith: '2', sira: '7', fiqh: '4' }
 
   const count = (id: string) => {
+    if (id === 'mushaf') return '١١٤ سورة'
     if (id === 'tafsir') return '١١٤ سورة'
-    if (id === 'adhkar') return '١٥٣ ذكرًا'
+    if (id === 'adhkar') return '١٥٣ موضعًا'
     if (!index) return ''
     const categoryId = SECTION_CATEGORY[id]
     const category = categoryId ? index.categories.find((item) => item.id === categoryId) : undefined
@@ -69,7 +77,8 @@ export default function Library() {
         <p className="eyebrow">قائمة القراءة</p>
         <h1 className="mt-4 page-title">المكتبة</h1>
         <p className="mt-3 text-[13px] leading-7 text-muted-foreground">
-          مجموعة مختارة من الكتب والمراجع، مرتّبة حسب الموضوع ليسهل الوصول إليها.
+          أقسام المحتوى المتاح على الموقع الآن، وكل قسم مفتوح ومُسند إلى مصدره.
+          {index ? ` الأحاديث وحدها: ${toArabicDigits(hadithTotal)} حديثًا فريدًا في ${toArabicDigits(index.categories.length)} بابًا، وأعداد البطاقات منها.` : ''}
         </p>
       </header>
 
@@ -79,7 +88,9 @@ export default function Library() {
             <Link to={section.to} className={cn('surface focus-quiet block h-full p-5')}>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-[17px] font-bold">{section.title}</h2>
-                <span className="text-[11px] text-muted-foreground">{count(section.id)}</span>
+                <span className="text-[11px] text-muted-foreground">
+          {SECTION_CATEGORY[section.id] ? `منها ${count(section.id)}` : count(section.id)}
+        </span>
               </div>
               <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{section.detail}</p>
               <p className="mt-3 text-[11px] leading-5 text-gold">{section.source}</p>

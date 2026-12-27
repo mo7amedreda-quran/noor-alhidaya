@@ -30,7 +30,7 @@ export default function Adhkar() {
         <h1 className="mt-4 page-title">الأذكار والأدعية</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
           {data
-            ? `${toArabicDigits(data.categories.reduce((sum, item) => sum + item.items.length, 0))} ذكرًا في ${toArabicDigits(data.categories.length)} أقسام (بعض الأذكار تتكرر بين قسمين)`
+            ? `${toArabicDigits(data.categories.reduce((sum, item) => sum + item.items.length, 0))} موضعًا في ${toArabicDigits(data.categories.length)} أقسام · ${toArabicDigits(new Set(data.categories.flatMap((item) => item.items.map((dhikr) => dhikr.text.trim()))).size)} نصًا فريدًا (بعض الأذكار تتكرر بين قسمين)`
             : 'أذكار الصباح والمساء والصلاة والنوم والأدعية.'}
         </p>
       </header>

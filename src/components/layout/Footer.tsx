@@ -5,8 +5,8 @@ import { Logo } from './Logo'
 import { ALL_ROUTES } from '@/routes'
 import { useStoredValue } from '@/lib/storage'
 
-const MAIN_LINKS = ['/quran', '/tafsir', '/adhkar', '/radio', '/favorites', '/search']
-const MORE_LINKS = ['/khatma', '/sadaqa']
+const MAIN_LINKS = ['/quran', '/tafsir', '/hadith', '/adhkar', '/radio', '/reciters', '/search', '/favorites']
+const MORE_LINKS = ['/library', '/sources', '/khatma', '/sadaqa']
 
 export function Footer() {
   const year = new Date().getFullYear()

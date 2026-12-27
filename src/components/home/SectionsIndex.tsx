@@ -177,9 +177,9 @@ export function SectionsIndex() {
 
         <SectionCard
           index={6}
-          title="السيرة والمكتبة"
-          planned
-          preview={<span className="text-[12px]">قريبًا</span>}
+          title="المكتبة"
+          to="/library"
+          preview={<span className="text-[12px]">فهرس أقسام المحتوى ومصادرها</span>}
         />
       </div>
     </section>
