@@ -11,7 +11,6 @@ const MORE_LINKS = [
   { to: '/favorites', label: 'المفضلة' },
   { to: '/khatma', label: 'خطة الختمة' },
   { to: '/library', label: 'المكتبة' },
-  { to: '/sources', label: 'المصادر' },
   { to: '/sadaqa', label: 'صدقة على روح' },
 ]
 

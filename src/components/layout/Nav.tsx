@@ -10,7 +10,6 @@ import { NAV_ROUTES } from '@/routes'
 
 const EXTRA_ROUTES = [
   { path: '/library', label: 'المكتبة' },
-  { path: '/sources', label: 'المصادر' },
 ]
 
 interface NavProps {

@@ -6,7 +6,7 @@ import { ALL_ROUTES } from '@/routes'
 import { useStoredValue } from '@/lib/storage'
 
 const MAIN_LINKS = ['/quran', '/tafsir', '/hadith', '/adhkar', '/radio', '/reciters', '/search', '/favorites']
-const MORE_LINKS = ['/library', '/sources', '/khatma', '/sadaqa']
+const MORE_LINKS = ['/library', '/khatma', '/sadaqa']
 
 export function Footer() {
   const year = new Date().getFullYear()
@@ -45,6 +45,10 @@ export function Footer() {
 
       <Container className="flex flex-col gap-2 border-t border-border/60 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <span>© {toArabicDigits(year)} نور الهداية</span>
+        <p className="max-w-[60ch] text-[11px] leading-5 text-muted-foreground/90">
+          التفسير: الميسر — مجمع الملك فهد عبر QuranEnc.com، الإصدار V1.0.1 · السعدي — QuranEnc.com · ابن كثير — مركز تفسير
+          للدراسات القرآنية، رخصة CC BY 4.0 · نص المصحف — مشروع تنزيل Tanzil.net
+        </p>
       </Container>
     </footer>
   )

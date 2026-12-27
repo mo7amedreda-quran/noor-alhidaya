@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Pause, Play, Radio } from 'lucide-react'
+import { BookOpen, Heart, Pause, Play, Radio } from 'lucide-react'
 import { RADIO_STATIONS } from '@/data/radio'
 import { toArabicDigits } from '@/lib/arabic'
 import { pause, playTrack, resume, usePlayer } from '@/lib/player'
-import { useLastRead } from '@/lib/storage'
+import { useLastRead, useStoredValue } from '@/lib/storage'
 import { getSurahList } from '@/data/quran'
 import { useAsyncData } from '@/hooks/useAsyncData'
 
@@ -130,6 +130,43 @@ export function RadioStrip() {
           )
         })}
       </ul>
+    </div>
+  )
+}
+
+/** المفضلة وحالة القلب — مدخلان سريعان من بيانات المستخدم نفسه. */
+export function FavoritesPanel() {
+  const [favorites] = useStoredValue<unknown[]>('noor:favorites', [])
+
+  return (
+    <div>
+      <p className="eyebrow">مفضلتك</p>
+      <Link
+        to="/favorites"
+        className="focus-quiet mt-2 flex items-baseline justify-between gap-3 text-[15px] text-foreground hover:text-primary"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Heart className="size-4 text-muted-foreground" aria-hidden />
+          {favorites.length > 0 ? 'المحفوظات' : 'لسه فاضية'}
+        </span>
+        <span className="text-[12px] tabular-nums text-muted-foreground">
+          {toArabicDigits(favorites.length)} عنصر
+        </span>
+      </Link>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4">
+        <Link
+          to="/khatma"
+          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+        >
+          خطة الختمة
+        </Link>
+        <Link
+          to="/tafsir"
+          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+        >
+          التفسير
+        </Link>
+      </div>
     </div>
   )
 }
