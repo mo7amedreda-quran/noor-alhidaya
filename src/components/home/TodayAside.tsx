@@ -5,7 +5,7 @@ import { localizeDigits } from '@/lib/arabic'
 import { formatGregorian, formatHijri } from '@/lib/date'
 import { PrayerTimes } from './PrayerTimes'
 import { WirdStrip } from './WirdStrip'
-import { RadioMiniPanel, ResumePanel } from './SidePanels'
+import { ResumePanel } from './SidePanels'
 
 export function TodayAside() {
   const dhikr = useAsyncData(() => getDhikrOfDay(), [])
@@ -54,7 +54,18 @@ export function TodayAside() {
       </div>
 
       <div className="border-t border-border/70 pt-4">
-        <RadioMiniPanel />
+        <p className="eyebrow">المصادر</p>
+        <ul className="mt-2 space-y-1 text-[12px] leading-5 text-muted-foreground">
+          <li>القرآن — تنزيل</li>
+          <li>التفسير — الميسر · السعدي · ابن كثير</li>
+          <li>الأحاديث — hadeethenc</li>
+        </ul>
+        <Link
+          to="/sources"
+          className="focus-quiet mt-1 inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+        >
+          صفحة المصادر
+        </Link>
       </div>
     </aside>
   )

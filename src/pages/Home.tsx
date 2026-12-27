@@ -3,6 +3,7 @@ import { Intro } from '@/components/home/Intro'
 import { AyahOfDay } from '@/components/home/AyahOfDay'
 import { TodayAside } from '@/components/home/TodayAside'
 import { SearchBand } from '@/components/home/SearchBand'
+import { RadioStrip } from '@/components/home/SidePanels'
 import { SectionsIndex } from '@/components/home/SectionsIndex'
 import { HeartState } from '@/components/home/HeartState'
 
@@ -33,6 +34,9 @@ export default function Home() {
             </div>
             <div className="mt-6 border-t border-[color:var(--he-line)] pt-6">
               <SectionsIndex />
+            </div>
+            <div className="mt-6 border-t border-[color:var(--he-line)] pt-5">
+              <RadioStrip />
             </div>
           </div>
 
