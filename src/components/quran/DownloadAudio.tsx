@@ -395,10 +395,17 @@ export function DownloadDialog({
                   <Loader2 className="size-3 animate-spin" aria-hidden />
                   {toArabicDigits(progress.percent)}%
                 </span>
-                <span dir="rtl" className="tabular-nums">
-                  {progress.total > 0
-                    ? `${toArabicDigits(progress.done)} / ${toArabicDigits(progress.total)} آية`
-                    : 'السورة كاملة'}
+                <span dir="ltr" className="inline-flex items-center gap-1 tabular-nums">
+                  {progress.total > 0 ? (
+                    <>
+                      <span dir="ltr">
+                        {toArabicDigits(progress.done)} / {toArabicDigits(progress.total)}
+                      </span>
+                      <span dir="rtl">آية</span>
+                    </>
+                  ) : (
+                    'السورة كاملة'
+                  )}
                   {progress.bytes ? ` · ${formatBytes(progress.bytes)}` : ''}
                 </span>
               </p>

@@ -175,7 +175,7 @@ export default function Surah() {
     try {
       setTafsirText(await getTafsirText(sourceId, surahNumber, ayahNumber))
     } catch {
-      setTafsirText('تعذّر تحميل هذا المصدر — تحقّق من الاتصال أو ارجع إلى تفسير الميسر.')
+      setTafsirText('هذا المصدر غير متاح الآن — اختر «تفسير الميسر» من التبويبات أعلاه، أو أعد المحاولة بعد قليل.')
     } finally {
       setTafsirLoading(false)
     }

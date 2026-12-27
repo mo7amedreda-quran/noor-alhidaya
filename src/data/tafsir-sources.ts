@@ -11,7 +11,7 @@ export interface TafsirSource {
   author: string
   century: string
   book: string
-  remote?: { slug: string }
+  remote?: { kind: 'cdn'; slug: string } | { kind: 'quranenc'; key: string }
 }
 
 export const TAFSIR_SOURCES: TafsirSource[] = [
@@ -21,6 +21,22 @@ export const TAFSIR_SOURCES: TafsirSource[] = [
     author: 'مجمع الملك فهد لطباعة المصحف الشريف',
     century: 'القرن الرابع عشر الهجري',
     book: 'المصحف الميسر',
+  },
+  {
+    id: 'saadi',
+    name: 'تفسير السعدي',
+    author: 'عبد الرحمن بن ناصر السعدي',
+    century: 'القرن الرابع عشر الهجري',
+    book: 'تيسير الكريم الرحمن في تفسير كلام المنان',
+    remote: { kind: 'quranenc', key: 'arabic_saadi' },
+  },
+  {
+    id: 'ibnkathir',
+    name: 'تفسير ابن كثير',
+    author: 'إسماعيل بن عمر ابن كثير',
+    century: 'القرن الثامن الهجري',
+    book: 'تفسير القرآن العظيم',
+    remote: { kind: 'cdn', slug: 'ar-tafsir-ibn-kathir' },
   },
 ]
 
@@ -34,9 +50,15 @@ async function loadRemote(slug: string, surah: number): Promise<Record<number, s
   const request = fetch(`${CDN}/${slug}/${surah}.json`)
     .then((response) => {
       if (!response.ok) throw new Error(`تعذّر تحميل المصدر (${response.status})`)
-      return response.json() as Promise<{ ayahs: { ayah: number; text: string }[] }>
+      return response.json() as Promise<{ ayahs?: { ayah: number; text: string }[] } | { text: string }[]>
     })
-    .then((data) => Object.fromEntries(data.ayahs.map((item) => [item.ayah, item.text])))
+    .then((data) => {
+      // مصدران بصيغتين: {ayahs:[{ayah,text}]} أو مصفوفة [{text}] بترتيب الآيات
+      const list = (Array.isArray(data) ? data : data.ayahs) ?? []
+      return Object.fromEntries(
+        list.map((item: { ayah?: number; text: string }, index: number) => [item.ayah ?? index + 1, item.text]),
+      )
+    })
   cache.set(key, request)
   request.catch(() => cache.delete(key))
   return request
@@ -48,6 +70,21 @@ export async function getTafsirText(sourceId: string, surah: number, ayah: numbe
   if (!source.remote) {
     const local = await getTafsir(surah)
     return local.ayahs.find((item) => item.n === ayah)?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
+  }
+  if (source.remote.kind === 'quranenc') {
+    const response = await fetch(
+      `https://quranenc.com/api/v1/tafsir/aya/${source.remote.key}/${surah}/${ayah}`,
+    )
+    if (!response.ok) throw new Error(`المصدر غير متاح (${response.status})`)
+    // الرد: { result: { "0": {type,text}, "1": {type:"تفسير آية", text} } }
+    const payload = (await response.json()) as {
+      result?: Record<string, { type?: string; text?: string }>
+    }
+    const entries = Object.values(payload.result ?? {})
+    const entry = entries.find((item) => item.type === 'تفسير آية') ?? entries[entries.length - 1]
+    const text = entry?.text?.trim()
+    if (!text) throw new Error('لا يوجد نص لهذه الآية في هذا المصدر')
+    return text
   }
   const map = await loadRemote(source.remote.slug, surah)
   return map[ayah] ?? 'لا يوجد تفسير لهذه الآية في هذا المصدر.'

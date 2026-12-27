@@ -62,7 +62,9 @@ export function PrayerTimes() {
             <li
               key={time.key}
               className={`-mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-0.5 text-[13px] ${
-                isNext ? 'bg-primary-soft/60 font-semibold text-foreground' : 'text-muted-foreground'
+                isNext
+                  ? 'border-s-2 border-gold/60 bg-primary-soft ps-1.5 font-semibold text-foreground'
+                  : 'text-muted-foreground'
               }`}
             >
               <span>{time.label}</span>

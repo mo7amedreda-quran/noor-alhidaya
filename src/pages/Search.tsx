@@ -28,6 +28,7 @@ export default function Search() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [surahFilter, setSurahFilter] = useState('')
   const [counts, setCounts] = useState<Record<string, number>>({})
+  const [visible, setVisible] = useState(20)
   const { data: surahs } = useAsyncDataSafe()
   const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -39,7 +40,8 @@ export default function Search() {
     }
     let alive = true
     setStatus('loading')
-    searchAyat(trimmed, 200)
+    setVisible(20)
+    searchAyat(trimmed, 5000)
       .then((results) => {
         if (!alive) return
         setHits(results)
@@ -54,7 +56,7 @@ export default function Search() {
   // عدّ النتائج لكل كلمة مقترحة (يُحسب مرة واحدة)
   useEffect(() => {
     let alive = true
-    Promise.all(SUGGESTIONS.map((word) => searchAyat(word, 400).then((list) => [word, list.length] as const)))
+    Promise.all(SUGGESTIONS.map((word) => searchAyat(word, 5000).then((list) => [word, list.length] as const)))
       .then((pairs) => {
         if (alive) setCounts(Object.fromEntries(pairs))
       })
@@ -206,7 +208,7 @@ export default function Search() {
 
         {filtered && filtered.length ? (
           <ul className="mt-4 flex flex-col">
-            {filtered.map((hit) => {
+            {filtered.slice(0, visible).map((hit) => {
               const displayText = stripStandaloneMarks(hit.text)
               return (
               <li key={`${hit.surah}-${hit.ayah}`} className="border-b border-border/60 py-5">
@@ -215,9 +217,9 @@ export default function Search() {
                     {highlightMatches(displayText, query).findIndex((part) => part.match) > 0 ? '… ' : ''}
                     {highlightMatches(displayText, query).map((part, index) =>
                       part.match ? (
-                        <span key={index} className="rounded bg-primary-soft px-0.5 text-primary">
+                        <mark key={index} className="rounded bg-primary-soft px-0.5 text-primary">
                           {part.text}
-                        </span>
+                        </mark>
                       ) : (
                         <span key={index}>{part.text}</span>
                       ),
@@ -235,6 +237,17 @@ export default function Search() {
               </li>
               )
             })}
+            {filtered.length > visible ? (
+              <li className="border-b border-border/60 py-4">
+                <button
+                  type="button"
+                  onClick={() => setVisible((count) => count + 20)}
+                  className="focus-quiet inline-flex min-h-11 items-center rounded-md border border-input px-4 text-[13px] text-foreground"
+                >
+                  عرض المزيد — بقي {toArabicDigits(filtered.length - visible)} من {toArabicDigits(filtered.length)}
+                </button>
+              </li>
+            ) : null}
           </ul>
         ) : null}
       </div>
