@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CITIES, detectDefaultCity, getCity } from '@/data/cities'
 import { toArabicDigits } from '@/lib/arabic'
-import { METHOD_LABELS, dayKeyIn, formatTime, nextPrayer, prayerTimes } from '@/lib/prayer-times'
+import { METHOD_LABELS, dayKeyIn, formatTime, nextPrayer, prayerTimes, supportsTimeZones } from '@/lib/prayer-times'
 import { remainingLabel } from '@/lib/plural'
 import { todayKey } from '@/lib/date'
 import { useStoredValue } from '@/lib/storage'
@@ -49,7 +49,13 @@ export function PrayerTimes() {
         </select>
       </div>
 
-      <ul className="mt-2 flex flex-col">
+      {!supportsTimeZones() ? (
+        <p className="mt-3 text-[12px] leading-6 text-muted-foreground">
+          مواقيت الصلاة تُعرض على متصفح يدعم المناطق الزمنية — متصفحك الحالي لا يدعمها، فلا نعرض أرقامًا
+          قد تكون خاطئة.
+        </p>
+      ) : null}
+      <ul className={`mt-2 flex flex-col ${supportsTimeZones() ? '' : 'hidden'}`}>
         {times.map((time) => {
           const isNext = next?.prayer.key === time.key && !next.tomorrow
           return (
@@ -66,7 +72,7 @@ export function PrayerTimes() {
         })}
       </ul>
 
-      {next ? (
+      {next && supportsTimeZones() ? (
         <div className="mt-3 border-t border-border/70 pt-2">
           <p className="font-display text-lg leading-snug tabular-nums">
             <span className="text-foreground">

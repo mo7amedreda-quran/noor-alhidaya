@@ -151,6 +151,19 @@ export function nextPrayer(
   return { prayer: fajr, remainingMs: fajr.date.getTime() - now.getTime(), tomorrow: true }
 }
 
+/**
+ * هل المتصفح يدعم عرض الوقت بمنطقة زمنية معيّنة؟ لو لا (محرّكات بلا ICU)،
+ * لا نعرض أرقامًا مبنية على توقيت الجهاز — لأنها تكون خاطئة للمدينة.
+ */
+export function supportsTimeZones(): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo' }).format(new Date())
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function formatTime(date: Date, timeZone?: string): string {
   try {
     return new Intl.DateTimeFormat('ar-EG', {
