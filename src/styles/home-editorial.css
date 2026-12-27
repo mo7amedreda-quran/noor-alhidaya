@@ -108,7 +108,7 @@
   grid-template-columns: 34px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
-  padding: 9px 4px;
+  padding: 8px 4px;
   min-height: 0;
   border: 0;
 }
