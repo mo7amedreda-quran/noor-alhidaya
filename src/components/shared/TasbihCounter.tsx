@@ -43,6 +43,8 @@ export function TasbihCounter() {
   }, [open])
 
   const increment = () => {
+    // لا يتجاوز الهدف: عند الوصول يتوقف العدّ بدل «٣٥ من ٣٣»
+    if (state.target > 0 && state.count >= state.target) return
     setState({ ...state, count: state.count + 1 })
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(8)
   }
@@ -107,7 +109,7 @@ export function TasbihCounter() {
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => setState({ count: 0, target: preset.target })}
+                onClick={() => setState({ count: Math.min(state.count, preset.target || state.count), target: preset.target })}
                 className={cn(
                   'focus-quiet flex-1 rounded-md border px-1 py-1.5 text-xs transition-colors',
                   state.target === preset.target

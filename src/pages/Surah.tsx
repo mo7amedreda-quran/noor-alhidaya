@@ -8,7 +8,8 @@ import { MemorizationText } from '@/components/shared/MemorizationText'
 import { AYAH_SCALE, ReaderSettings, type AyahScale } from '@/components/quran/ReaderSettings'
 import { DownloadAyahButton, DownloadDialog } from '@/components/quran/DownloadAudio'
 import { getBasmala, getSurah, getSurahList } from '@/data/quran'
-import { TAFSIR_SOURCES, getTafsirText } from '@/data/tafsir-sources'
+import { getTafsirText } from '@/data/tafsir-sources'
+import { TafsirSourceTabs } from '@/components/quran/TafsirSourceTabs'
 import { getTranslationSurah } from '@/data/translation'
 import { DEFAULT_RECITER, RECITERS, ayahAudioFallbackUrl, ayahAudioUrl } from '@/data/reciters'
 import type { Ayah } from '@/data/types'
@@ -21,6 +22,7 @@ import { highlightMatches } from '@/lib/highlight'
 import { shareAyahImage } from '@/lib/share-image'
 import { setLastRead, toggleFavorite, useFavorites, useStoredValue } from '@/lib/storage'
 import { addAyahRead } from '@/lib/wird'
+import { recordKhatmaAyah } from '@/lib/khatma-read'
 import { cn } from '@/lib/utils'
 
 export default function Surah() {
@@ -89,6 +91,9 @@ export default function Surah() {
               window.setTimeout(() => {
                 addAyahRead(surahNumber, n)
                 setLastRead(surahNumber, n)
+                const ayah = ayahs.find((item) => item.n === n)
+                // الختمة كذلك تُحسب من القراءة الفعلية بس
+                if (ayah) recordKhatmaAyah({ g: ayah.global, s: surahNumber, j: ayah.juz, p: ayah.page })
                 dwell.current.delete(n)
               }, 5000),
             )
@@ -565,25 +570,13 @@ export default function Surah() {
                 {openTafsir === ayah.n ? (
                   <div className="mt-4 border-s-2 border-gold/40 ps-4">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      {TAFSIR_SOURCES.map((source) => (
-                        <button
-                          key={source.id}
-                          type="button"
-                          onClick={() => {
-                            setTafsirSource(source.id)
-                            void loadTafsir(ayah.n, source.id)
-                          }}
-                          aria-pressed={tafsirSource === source.id}
-                          className={cn(
-                            'focus-quiet rounded-full border px-2.5 py-0.5 text-[11px] transition-colors',
-                            tafsirSource === source.id
-                              ? 'border-gold/50 text-foreground'
-                              : 'border-border text-muted-foreground hover:text-foreground',
-                          )}
-                        >
-                          {source.name}
-                        </button>
-                      ))}
+                      <TafsirSourceTabs
+                        value={tafsirSource}
+                        onChange={(id) => {
+                          setTafsirSource(id)
+                          void loadTafsir(ayah.n, id)
+                        }}
+                      />
                     </div>
                     {tafsirLoading ? (
                       <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">جارٍ التحميل…</p>

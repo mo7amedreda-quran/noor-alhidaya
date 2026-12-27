@@ -70,3 +70,29 @@ export async function getTafsirText(sourceId: string, surah: number, ayah: numbe
   }
   throw new Error('مصدر غير معروف')
 }
+
+
+/** خريطة «رقم الآية → نص التفسير» لسورة كاملة من المصدر المختار. */
+export async function getTafsirSurahText(sourceId: string, surah: number): Promise<Record<number, string>> {
+  const source = TAFSIR_SOURCES.find((item) => item.id === sourceId) ?? TAFSIR_SOURCES[0]
+  if (source.local) {
+    const book = await getTafsirBook(source.local, surah)
+    return Object.fromEntries(book.ayahs.map((item) => [item.n, item.text]))
+  }
+  if (!source.remote) {
+    const local = await getTafsir(surah)
+    return Object.fromEntries(local.ayahs.map((item) => [item.n, item.text]))
+  }
+  const response = await fetch(`https://quranenc.com/api/v1/tafsir/sura/${source.remote.key}/${surah}`)
+  if (!response.ok) throw new Error('المصدر غير متاح')
+  const payload = (await response.json()) as {
+    result?: { from_aya?: number; to_aya?: number; type?: string; text?: string }[]
+  }
+  const map: Record<number, string> = {}
+  for (const entry of payload.result ?? []) {
+    if (entry.type !== 'تفسير آية') continue
+    const from = entry.from_aya ?? 0
+    if (from > 0 && entry.text) map[from] = entry.text
+  }
+  return map
+}

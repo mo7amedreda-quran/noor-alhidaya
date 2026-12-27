@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Minus, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BookOpen } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -8,14 +9,13 @@ import { fromArabicDigits, toArabicDigits } from '@/lib/arabic'
 import { formatGregorian } from '@/lib/date'
 
 export default function Khatma() {
-  const { plan, start, addToday, undo, reset, addedToday, remainingUnits, remainingDays, progress, finishDate } =
+  const { plan, start, reset, done, readAyahs, remainingUnits, remainingDays, progress, finishDate } =
     useKhatma()
   const [unit, setUnit] = useState<KhatmaUnit>('juz')
   const [perDay, setPerDay] = useState(1)
   const [perDayError, setPerDayError] = useState<string | null>(null)
   const unitLabel = KHATMA_UNITS.find((item) => item.id === unit)?.label ?? ''
   const [confirmReset, setConfirmReset] = useState(false)
-  const [note, setNote] = useState<string | null>(null)
 
   return (
     <Container>
@@ -102,8 +102,9 @@ export default function Khatma() {
             })()}
           </p>
           <p className="text-[13px] leading-6 text-muted-foreground">
-            اختر وحدة التقدّم (جزء أو صفحة أو آية أو سورة) والمقدار اليومي، ثم اضغط «أضفت ورد اليوم» كل يوم
-            لتتابع تقدّمك. الخطوة تُضاف مرة واحدة في اليوم، وزر «تراجع» يخصم آخر إضافة.
+            اختر وحدة التقدّم (جزء أو صفحة أو آية أو سورة) والمقدار اليومي. التقدّم بيتحسب من قراءتك
+            الفعلية بس: الآية تُحتسب بعد بقائها ظاهرة ٥ ثوانٍ في صفحة السورة أو صفحة المصحف. مجرد فتح
+            سورة أو المرور عليها بسرعة مش تقدّم.
           </p>
           <Button type="submit" className="w-fit">
             ابدأ الخطة
@@ -117,7 +118,7 @@ export default function Khatma() {
               {KHATMA_UNITS.find((item) => item.id === plan.unit)?.label} يوميًا
             </p>
             <p className="text-xs text-muted-foreground">
-              {toArabicDigits(plan.done)} من {toArabicDigits(unitTotal(plan.unit))}
+              {toArabicDigits(done)} من {toArabicDigits(unitTotal(plan.unit))}
             </p>
           </div>
           <Progress value={progress} label="تقدّم الختمة" className="mt-3" />
@@ -129,22 +130,18 @@ export default function Khatma() {
               <span className="text-muted-foreground"> · متوقّع {formatGregorian(finishDate)}</span>
             ) : null}
           </p>
+          <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
+            قرأت {toArabicDigits(readAyahs)} آية في الختمة دي لحد الآن — والتقدّم بيتحدّث لوحده مع كل آية
+            تفضل ظاهرة ٥ ثوانٍ. مفيش زرار «أضفت ورد اليوم»؛ اللي بيتحسب هو القراءة نفسها.
+          </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button
-              onClick={() => {
-                const added = addToday(plan.perDay)
-                setNote(added ? null : 'ورد اليوم مُضاف بالفعل — تُضاف خطوة واحدة كل يوم.')
-              }}
-              disabled={addedToday}
-              aria-describedby="khatma-daily-note"
+            <Link
+              to={plan.unit === 'page' ? '#/mushaf/1' : '#/quran/1'}
+              className="focus-quiet inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
-              {addedToday ? <Check aria-hidden /> : null}
-              {addedToday ? 'أُضيف ورد اليوم' : 'أضفت ورد اليوم'}
-            </Button>
-            <Button variant="secondary" onClick={undo} disabled={plan.done <= 0} aria-label="تراجع عن آخر إضافة">
-              <Minus aria-hidden />
-              تراجع
-            </Button>
+              <BookOpen aria-hidden className="size-4" />
+              اقرأ وتقدّم
+            </Link>
             {confirmReset ? (
               <span className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 px-3 py-2 text-xs">
                 <span className="text-foreground">إعادة الضبط تمحو تقدّمك كله. متأكد؟</span>
@@ -152,9 +149,8 @@ export default function Khatma() {
                   type="button"
                   onClick={() => {
                     // تأكيد فقط لو فيه تقدّم فعلي؛ خطة جديدة تُلغى بلا سؤال
-                    if (!plan || plan.done === 0 || window.confirm('إلغاء خطة الختمة كلها؟ لا يمكن التراجع.')) reset()
+                    if (!plan || done === 0 || window.confirm('إلغاء خطة الختمة كلها؟ لا يمكن التراجع.')) reset()
                     setConfirmReset(false)
-                    setNote(null)
                   }}
                   className="focus-quiet rounded-md bg-destructive px-2.5 py-1 text-destructive-foreground"
                 >
@@ -178,9 +174,6 @@ export default function Khatma() {
               </button>
             )}
           </div>
-          <p id="khatma-daily-note" className="mt-3 text-[11px] text-muted-foreground" aria-live="polite">
-            {note ?? 'أضف مرة واحدة في اليوم. زر «تراجع» يخصم آخر إضافة من تقدّمك.'}
-          </p>
         </div>
       )}
     </Container>

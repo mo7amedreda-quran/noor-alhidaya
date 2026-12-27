@@ -6,6 +6,11 @@ const context = await browser.newContext({ viewport: { width: 390, height: 900 }
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message.slice(0, 90)))
+const dialogs = []
+page.on('dialog', async (dialog) => {
+  dialogs.push(dialog.message())
+  await dialog.accept()
+})
 const results = []
 const check = (name, ok, detail = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`)
 
@@ -67,25 +72,29 @@ await page.getByRole('button', { name: 'مسح كلمة البحث' }).click()
 await page.waitForTimeout(300)
 check('المسح يرجع التركيز للحقل', (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'بحث في آيات المصحف')
 
-// الختمة
+// الختمة — التقدّم من القراءة الفعلية فقط
 await page.goto(BASE + '#/khatma', { waitUntil: 'networkidle' })
 await page.waitForTimeout(900)
 if (await page.locator('#perDay').count()) {
   await page.fill('#perDay', '3')
   await page.getByRole('button', { name: 'ابدأ الخطة' }).click()
   await page.waitForTimeout(400)
-  await page.getByRole('button', { name: 'أضفت ورد اليوم' }).click()
-  await page.waitForTimeout(300)
-  check('الختمة: إضافة الورد', (await page.locator('main').innerText()).includes('٣ من ٣٠'))
-  await page.getByRole('button', { name: 'تراجع عن آخر إضافة' }).click()
-  await page.waitForTimeout(300)
-  check('الختمة: تراجع', (await page.locator('main').innerText()).includes('٠ من ٣٠'))
+  check('الختمة: تبدأ صفر', (await page.locator('main').innerText()).includes('٠ من ٣٠'))
+  check('الختمة: مفيش زرار إضافة يدوي', (await page.getByRole('button', { name: 'أضفت ورد اليوم' }).count()) === 0)
+  // نفتح سورة قصيرة ونستنى ٦ ثوانٍ: الآية الأولى تُحتسب قراءة فعلية
+  await page.goto(BASE + '#/quran/1', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(6500)
+  await page.goto(BASE + '#/khatma', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(900)
+  const khatmaText = await page.locator('main').innerText()
+  check('الختمة: الآية المقروءة تُقدّم الخطة', khatmaText.includes('١ من ٣٠'), khatmaText.split('\n').slice(0, 6).join(' | '))
+  check('الختمة: عدد الآيات المقروءة ظاهر', /قرأت [٠-٩]+ آية/.test(khatmaText), (khatmaText.match(/قرأت[^\n]*/) ?? [''])[0])
   await page.getByRole('button', { name: 'إعادة ضبط الخطة' }).click()
   await page.waitForTimeout(200)
   check('الختمة: تأكيد قبل الضبط', (await page.locator('main').innerText()).includes('متأكد'))
   await page.getByRole('button', { name: 'نعم، أعد الضبط' }).click()
-  await page.waitForTimeout(300)
-  check('الختمة: الضبط يرجع للنموذج', (await page.locator('#perDay').count()) === 1)
+  await page.waitForTimeout(500)
+  check('الختمة: الضبط يرجع للنموذج', (await page.locator('#perDay').count()) === 1, `dialogs=${dialogs.length}`)
 }
 
 // صدقة
@@ -97,7 +106,11 @@ check('صدقة: خطأ عربي للاسم الفارغ', (await page.locator('
 await page.fill('#sadaqa-name', 'أبي')
 await page.getByRole('button', { name: 'احفظ وابدأ القراءة' }).click()
 await page.waitForTimeout(400)
-check('صدقة: الحفظ يعرض الإهداء', (await page.locator('main').innerText()).includes('أبي'))
+// الحفظ صار ينقل إلى القراءة، فنتحقق من النقل ثم من ظهور الإهداء عند الرجوع
+const navigatedToReading = page.url().includes('/quran')
+await page.goto(BASE + '#/sadaqa', { waitUntil: 'networkidle' })
+await page.waitForTimeout(2200)
+check('صدقة: الحفظ يعرض الإهداء', navigatedToReading && (await page.locator('main').innerText()).includes('أبي'))
 
 // المصحف
 await page.goto(BASE + '#/mushaf/48', { waitUntil: 'networkidle' })

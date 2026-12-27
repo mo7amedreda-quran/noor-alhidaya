@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { STORAGE_KEYS } from './storage'
+import { readVersioned, STORAGE_KEYS, writeVersioned } from './storage'
 
 export type Theme = 'dark' | 'light'
 
 function initialTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.theme)
-    if (saved === 'dark' || saved === 'light') return saved
-  } catch {
-    /* ignore */
-  }
+  const saved = readVersioned<Theme | null>(STORAGE_KEYS.theme, null).data
+  if (saved === 'dark' || saved === 'light') return saved
   return 'dark'
 }
 
@@ -31,11 +27,7 @@ export function useTheme() {
   const toggle = useCallback(() => {
     setTheme((current) => {
       const next: Theme = current === 'dark' ? 'light' : 'dark'
-      try {
-        localStorage.setItem(STORAGE_KEYS.theme, next)
-      } catch {
-        /* ignore */
-      }
+      writeVersioned(STORAGE_KEYS.theme, next)
       return next
     })
   }, [])

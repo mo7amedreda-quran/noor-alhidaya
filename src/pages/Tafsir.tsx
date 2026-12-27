@@ -4,7 +4,8 @@ import { Bookmark, BookmarkCheck, Check } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Progress } from '@/components/ui/progress'
 import { getSurah, getSurahList } from '@/data/quran'
-import { getTafsir } from '@/data/tafsir'
+import { getTafsirSurahText } from '@/data/tafsir-sources'
+import { TafsirSourceTabs } from '@/components/quran/TafsirSourceTabs'
 import { MUYASSAR_CREDIT } from '@/data/sources'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, toArabicDigits } from '@/lib/arabic'
@@ -24,7 +25,8 @@ export default function Tafsir() {
 
   const { data: list } = useAsyncData(() => getSurahList(), [])
   const { data: surah } = useAsyncData(() => getSurah(surahNumber), [surahNumber])
-  const { data: tafsir, loading } = useAsyncData(() => getTafsir(surahNumber), [surahNumber])
+  const [source, setSource] = useStoredValue<string>('noor:tafsir-source', 'muyassar')
+  const { data: tafsir, loading } = useAsyncData(() => getTafsirSurahText(source, surahNumber), [source, surahNumber])
 
   const meta = list?.find((item) => item.number === surahNumber)
   const doneForSurah = useMemo(
@@ -46,7 +48,9 @@ export default function Tafsir() {
         <p className="mt-3 text-[15px] text-muted-foreground">سورة {meta?.nameClean ?? '…'}</p>
       </header>
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      <TafsirSourceTabs value={source} onChange={setSource} className="mt-6" />
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <label className="sr-only" htmlFor="surah-select">
           السورة
         </label>
@@ -77,9 +81,9 @@ export default function Tafsir() {
       ) : (
         <ol className="mt-8 flex flex-col">
           {surah?.ayahs.map((ayah) => {
-            const entry = tafsir?.ayahs.find((item) => item.n === ayah.n)
+            const entry = tafsir ? { text: tafsir[ayah.n] ?? '' } : undefined
             const text = entry?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
-            const footnotes = entry?.footnotes ?? ''
+            const footnotes = ''
             const isDone = doneForSurah.includes(ayah.n)
             const noteKey = `${surahNumber}:${ayah.n}`
             return (

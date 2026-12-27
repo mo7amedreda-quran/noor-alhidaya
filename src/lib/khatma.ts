@@ -1,5 +1,6 @@
 import { useStoredValue } from './storage'
 import { todayKey } from './date'
+import { SURAH_AYAH_COUNTS } from '@/data/surah-lengths'
 
 export type KhatmaUnit = 'juz' | 'page' | 'ayah' | 'surah'
 
@@ -10,16 +11,32 @@ export const KHATMA_UNITS: { id: KhatmaUnit; label: string; total: number }[] = 
   { id: 'surah', label: 'سورة', total: 114 },
 ]
 
+/** آية قرأها المستخدم فعليًا داخل الختمة الحالية (بقاء ٥ ثوانٍ على الآية). */
+export interface KhatmaAyahMark {
+  /** الرقم في ترقيم المصحف الكامل 1..6236 */
+  g: number
+  /** السورة */
+  s: number
+  /** الجزء */
+  j: number
+  /** الصفحة */
+  p: number
+}
+
 export interface KhatmaPlan {
   unit: KhatmaUnit
   perDay: number
   startDate: string
+  /** الآيات المقروءة فعليًا منذ بداية الخطة — هي المصدر الوحيد للتقدّم. */
+  read: KhatmaAyahMark[]
+  /**
+   * محسوب من `read` فقط. محفوظ هنا للقراءة السريعة، ويُعاد حسابه في كل قراءة.
+   * خطط قديمة (قبل هذا التغيير) قد تحتوي رقمًا يدويًا هنا — لا يُحتسب.
+   */
   done: number
-  /** آخر يوم أُضيف فيه ورد — يمنع إضافة الورد مرتين في نفس اليوم. */
-  lastDay: string
-  /** قيم `done` قبل كل إضافة، لزر التراجع. */
-  history?: number[]
 }
+
+export const KHATMA_KEY = 'noor:khatma'
 
 export const EMPTY_KHATMA: KhatmaPlan | null = null
 
@@ -27,54 +44,55 @@ export function unitTotal(unit: KhatmaUnit): number {
   return KHATMA_UNITS.find((item) => item.id === unit)?.total ?? 604
 }
 
+/** التقدّم من القراءة الفعلية فقط: آيات/أجزاء/صفحات/سور ظهرت فعليًا. */
+export function computeDone(plan: Pick<KhatmaPlan, 'unit' | 'read'> | null): number {
+  if (!plan) return 0
+  const read = Array.isArray(plan.read) ? plan.read : []
+  let done = 0
+  switch (plan.unit) {
+    case 'ayah':
+      done = read.length
+      break
+    case 'juz':
+      done = new Set(read.map((item) => item.j)).size
+      break
+    case 'page':
+      done = new Set(read.map((item) => item.p)).size
+      break
+    case 'surah': {
+      // السورة تُحتسب فقط لو قُرئت آياتها كلها
+      const perSurah = new Map<number, Set<number>>()
+      for (const item of read) {
+        const set = perSurah.get(item.s) ?? new Set<number>()
+        set.add(item.g)
+        perSurah.set(item.s, set)
+      }
+      for (const [surah, set] of perSurah) {
+        if (set.size >= (SURAH_AYAH_COUNTS[surah - 1] ?? Number.MAX_SAFE_INTEGER)) done += 1
+      }
+      break
+    }
+  }
+  return Math.min(unitTotal(plan.unit), done)
+}
+
 export function useKhatma() {
-  const [plan, setPlan] = useStoredValue<KhatmaPlan | null>('noor:khatma', null)
+  const [plan, setPlan] = useStoredValue<KhatmaPlan | null>(KHATMA_KEY, null)
   const today = todayKey()
-  const addedToday = Boolean(plan && plan.lastDay === today)
 
   const start = (unit: KhatmaUnit, perDay: number) => {
     const safePerDay = Math.max(1, Math.floor(perDay))
-    setPlan({ unit, perDay: safePerDay, startDate: today, done: 0, lastDay: '', history: [] })
-  }
-
-  /** يضيف ورد اليوم مرة واحدة فقط؛ يعيد false إن كان قد أُضيف اليوم بالفعل. */
-  const addToday = (amount: number): boolean => {
-    if (!plan) return false
-    if (plan.lastDay === today) return false
-    const step = Math.max(1, Math.floor(amount))
-    const done = Math.min(unitTotal(plan.unit), plan.done + step)
-    if (done === plan.done) {
-      setPlan({ ...plan, lastDay: today })
-      return true
-    }
-    setPlan({
-      ...plan,
-      done,
-      lastDay: today,
-      history: [...(plan.history ?? []), plan.done].slice(-60),
-    })
-    return true
-  }
-
-  /** يتراجع عن آخر إضافة (أو يخصم وحدة واحدة إن لم يوجد سجل). */
-  const undo = () => {
-    if (!plan || plan.done <= 0) return
-    const history = plan.history ?? []
-    const previous = history.length ? history[history.length - 1] : Math.max(0, plan.done - 1)
-    setPlan({
-      ...plan,
-      done: Math.max(0, Math.min(previous, plan.done)),
-      lastDay: plan.lastDay === today ? '' : plan.lastDay,
-      history: history.slice(0, -1),
-    })
+    setPlan({ unit, perDay: safePerDay, startDate: today, read: [], done: 0 })
   }
 
   const reset = () => setPlan(null)
 
+  const done = computeDone(plan)
   const total = plan ? unitTotal(plan.unit) : 0
-  const remainingUnits = plan ? Math.max(0, total - plan.done) : 0
+  const remainingUnits = plan ? Math.max(0, total - done) : 0
   const remainingDays = plan ? Math.ceil(remainingUnits / plan.perDay) : 0
-  const progress = plan && total ? (plan.done / total) * 100 : 0
+  const progress = plan && total ? (done / total) * 100 : 0
+  const readAyahs = plan?.read?.length ?? 0
   const finishDate = plan
     ? (() => {
         // آخر يوم = اليوم + (الأيام المتبقية − ١)، مثل معاينة البدء بالحرف
@@ -87,10 +105,9 @@ export function useKhatma() {
   return {
     plan,
     start,
-    addToday,
-    undo,
     reset,
-    addedToday,
+    done,
+    readAyahs,
     remainingUnits,
     remainingDays,
     progress,

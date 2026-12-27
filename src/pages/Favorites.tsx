@@ -4,19 +4,13 @@ import { Container } from '@/components/layout/Container'
 import { localizeDigits } from '@/lib/arabic'
 import { itemsLabel } from '@/lib/plural'
 import { stripStandaloneMarks } from '@/lib/quran-text'
-import { getFavorites, STORAGE_EVENT, useFavorites } from '@/lib/storage'
+import { removeFavorite, useFavorites } from '@/lib/storage'
 
 export default function Favorites() {
   const favorites = useFavorites()
 
   const remove = (type: string, id: string) => {
-    const next = getFavorites().filter((item) => !(item.type === type && item.id === id))
-    try {
-      localStorage.setItem('noor:favorites', JSON.stringify(next))
-    } catch {
-      /* ignore */
-    }
-    window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key: 'noor:favorites' } }))
+    removeFavorite(type as 'ayah' | 'dhikr' | 'hadith', id)
   }
 
   return (

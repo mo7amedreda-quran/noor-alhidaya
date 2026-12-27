@@ -12,6 +12,7 @@ import { useAsyncData } from '@/hooks/useAsyncData'
 import { fromArabicDigits, toArabicDigits } from '@/lib/arabic'
 import { isStandaloneMark } from '@/lib/quran-text'
 import { setLastRead, useStoredValue } from '@/lib/storage'
+import { recordKhatmaPage } from '@/lib/khatma-read'
 import { cn } from '@/lib/utils'
 
 const TOTAL_PAGES = 604
@@ -73,6 +74,15 @@ export default function Mushaf() {
   useEffect(() => {
     if (selected) setLastRead(selected.surah, selected.ayah)
   }, [selected])
+
+  // قراءة فعلية: الصفحة تُحتسب في الختمة بعد بقائها ظاهرة ٥ ثوانٍ
+  useEffect(() => {
+    if (!layout) return
+    const timer = window.setTimeout(() => {
+      recordKhatmaPage(layout.p, layout.j, layout.r)
+    }, 5000)
+    return () => window.clearTimeout(timer)
+  }, [layout])
 
   /** كل كلمات الصفحة بترتيبها، ولكل كلمة رقم الآية التي تنتهي عندها. */
   const tokens = useMemo<Token[]>(() => {

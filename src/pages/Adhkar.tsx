@@ -80,14 +80,16 @@ export default function Adhkar() {
 
       <div className="mt-4 flex max-w-[62ch] flex-col">
         {category?.items.map((item) => {
-          const count = counts[item.id] ?? 0
+          // عدّاد مستقل لكل قسم: الصباح لا يشارك المساء
+          const countKey = `${category?.id ?? 'all'}:${item.id}`
+          const count = counts[countKey] ?? 0
           const complete = count >= item.count
           const favorite = favorites.some((entry) => entry.type === 'dhikr' && entry.id === item.id)
           return (
             <article key={item.id} className="border-b border-border/60 py-6">
               <button
                 type="button"
-                onClick={() => bump(item.id, item.count)}
+                onClick={() => bump(countKey, item.count)}
                 aria-label={`اضغط للعدّ: ${toArabicDigits(Math.min(count, item.count))} من ${toArabicDigits(item.count)}`}
                 className="focus-quiet block w-full cursor-pointer text-start"
               >
@@ -108,7 +110,7 @@ export default function Adhkar() {
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" aria-live="polite">
                 <button
                   type="button"
-                  onClick={() => bump(item.id, item.count)}
+                  onClick={() => bump(countKey, item.count)}
                   disabled={complete}
                   className={cn(
                     'focus-quiet inline-flex items-center gap-2 rounded-full border px-4 py-1.5 transition-colors',
@@ -116,7 +118,7 @@ export default function Adhkar() {
                       ? 'border-primary/50 text-primary disabled:opacity-100'
                       : 'border-border text-muted-foreground hover:text-foreground',
                   )}
-                  aria-label={`عدّاد الذكر: ${toArabicDigits(count)} / ${toArabicDigits(item.count)}`}
+                  aria-label={`عدّاد الذكر: ${toArabicDigits(count)} من ${toArabicDigits(item.count)}`}
                 >
                   <span className="tabular-nums">
                     {toArabicDigits(count)} من {toArabicDigits(item.count)}
@@ -127,7 +129,7 @@ export default function Adhkar() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => resetOne(item.id)}
+                  onClick={() => resetOne(countKey)}
                   className="focus-quiet inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="size-3.5" aria-hidden />
@@ -163,12 +165,18 @@ export default function Adhkar() {
               <button
                 type="button"
                 onClick={async () => {
-                  const next = { ...reminders, [kind]: { ...reminders[kind], enabled: !reminders[kind].enabled } }
-                  setReminders(next)
-                  if (next[kind].enabled) {
+                  const wantsOn = !reminders[kind].enabled
+                  if (wantsOn) {
                     const granted = await requestNotificationPermission()
-                    setPermissionNote(granted ? null : 'لم يُسمح بالإشعارات — التذكير لن يظهر خارج الصفحة.')
+                    if (!granted) {
+                      // رُفض الإذن: الزر يبقى مُطفأً ولا يُحفظ تفعيل وهمي
+                      setPermissionNote('لم يُسمح بالإشعارات — التذكير لن يظهر خارج الصفحة.')
+                      setReminders({ ...reminders, [kind]: { ...reminders[kind], enabled: false } })
+                      return
+                    }
+                    setPermissionNote(null)
                   }
+                  setReminders({ ...reminders, [kind]: { ...reminders[kind], enabled: wantsOn } })
                 }}
                 aria-pressed={reminders[kind].enabled}
                 className={cn(

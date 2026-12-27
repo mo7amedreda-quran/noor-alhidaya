@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Heart, MoonStar } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { getHadithChunk, getHadithSearchIndex, type HadithItem } from '@/data/hadith'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { Button } from '@/components/ui/button'
-import { localizeDigits, toArabicDigits } from '@/lib/arabic'
+import { fromArabicDigits, localizeDigits, toArabicDigits } from '@/lib/arabic'
 import { useKhatma } from '@/lib/khatma'
 import { useStoredValue } from '@/lib/storage'
 import { useWird } from '@/lib/wird'
@@ -23,6 +23,7 @@ interface SadaqaEntry {
  * من خطة الختمة والوِرد والأذكار (لا أرقام مُختلقة).
  */
 export default function Sadaqa() {
+  const navigate = useNavigate()
   const [entries, setEntries] = useStoredValue<SadaqaEntry[]>('noor:sadaqa-entries', [])
   const [name, setName] = useState('')
   const [relation, setRelation] = useState('')
@@ -47,10 +48,21 @@ export default function Sadaqa() {
       return
     }
     setError(null)
-    setEntries([{ name: trimmed, relation: relation.trim() || undefined, perDay: Number(perDay) || undefined, createdAt: Date.now() }, ...entries].slice(0, 12))
+    // الحقل يقبل الأرقام العربية-الهندية كمان (٤)، وبيتجاهل أي حروف
+    const amount = Number(fromArabicDigits(perDay).replace(/[^0-9.]/g, ''))
+    const entry: SadaqaEntry = {
+      name: trimmed,
+      relation: relation.trim() || undefined,
+      perDay: Number.isFinite(amount) && amount > 0 ? amount : undefined,
+      createdAt: Date.now(),
+    }
+    // نفس الاسم يُحدَّث مكانه بدل ما يتكرر ويضيع الإهداء القديم
+    const rest = entries.filter((item) => item.name.trim() !== trimmed)
+    setEntries([entry, ...rest].slice(0, 12))
     setName('')
     setRelation('')
     setPerDay('')
+    navigate('/quran/1')
   }
 
   const current = entries[0]
@@ -113,7 +125,7 @@ export default function Sadaqa() {
               onChange={(event) => setPerDay(event.target.value)}
               inputMode="numeric"
               aria-describedby="sadaqa-help"
-              placeholder="مثال: جزء أو ١٠ آيات"
+              placeholder="مثال: ٢ (عدد الأجزاء في اليوم)"
               className="focus-quiet mt-2 w-full rounded-lg border border-input bg-card/40 px-4 py-2.5 text-[15px]"
             />
           </div>
@@ -138,6 +150,9 @@ export default function Sadaqa() {
                 <p className="mt-2 text-[15px] text-foreground">
                   {current.name}
                   {current.relation ? <span className="text-muted-foreground"> ({current.relation})</span> : null}
+                  {current.perDay ? (
+                    <span className="text-muted-foreground"> · {toArabicDigits(current.perDay)} جزء يوميًا</span>
+                  ) : null}
                 </p>
                 <div className="mt-4 flex flex-col gap-2 text-[13px] text-muted-foreground">
                   <span className="inline-flex items-center gap-2">
@@ -172,14 +187,35 @@ export default function Sadaqa() {
                     <span className="text-foreground">
                       {entry.name}
                       {entry.relation ? <span className="text-muted-foreground"> ({entry.relation})</span> : null}
+                      {entry.perDay ? (
+                        <span className="text-muted-foreground"> · {toArabicDigits(entry.perDay)} جزء يوميًا</span>
+                      ) : null}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setEntries(entries.filter((item) => item.createdAt !== entry.createdAt))}
-                      className="focus-quiet text-[11px] text-muted-foreground hover:text-destructive"
-                    >
-                      إزالة
-                    </button>
+                    <span className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setName(entry.name)
+                          setRelation(entry.relation ?? '')
+                          setPerDay(entry.perDay ? String(entry.perDay) : '')
+                          setEntries(entries.filter((item) => item.createdAt !== entry.createdAt))
+                        }}
+                        className="focus-quiet text-[11px] text-primary hover:underline"
+                      >
+                        تعديل
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm('إزالة هذا الإهداء؟')) {
+                            setEntries(entries.filter((item) => item.createdAt !== entry.createdAt))
+                          }
+                        }}
+                        className="focus-quiet text-[11px] text-muted-foreground hover:text-destructive"
+                      >
+                        إزالة
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ul>

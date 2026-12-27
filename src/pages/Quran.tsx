@@ -57,12 +57,12 @@ export default function Quran() {
   const [filter, setFilter] = useState<Filter>('all')
   const [byRevelation, setByRevelation] = useState(false)
   const [showKhatma, setShowKhatma] = useState(false)
-  const { plan } = useKhatma()
+  const { plan, done } = useKhatma()
 
   /** السورة التي تقف عندها الختمة الآن — محسوبة من خطة الختمة وبيانات الصفحات. */
   const khatmaSurah = useMemo(() => {
     if (!plan || !data) return null
-    const next = plan.done + 1
+    const next = done + 1
     if (plan.unit === 'surah') return Math.min(114, next)
     if (plan.unit === 'ayah') {
       const surah = data.find(
@@ -77,7 +77,7 @@ export default function Quran() {
     }
     const firstPageOfJuz = pages.find((page) => page.j === Math.min(30, next))
     return firstPageOfJuz?.r?.[0]?.[0] ?? null
-  }, [plan, data, pages])
+  }, [plan, done, data, pages])
 
   const surahs = useMemo(() => {
     if (!data) return []
