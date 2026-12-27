@@ -8,6 +8,7 @@ import { toArabicDigits } from '@/lib/arabic'
 import { relativeArabic } from '@/lib/date'
 import { useLastRead } from '@/lib/storage'
 import { stripStandaloneMarks } from '@/lib/quran-text'
+import { StarBadge } from './Ornaments'
 
 export function AyahOfDay() {
   const { data, error, loading } = useAsyncData(() => getAyahOfDay(), [])
@@ -61,15 +62,18 @@ export function AyahOfDay() {
         <p className="mt-8 text-sm leading-7 text-muted-foreground">تعذّر تحميل آية اليوم. أعد تحميل الصفحة.</p>
       ) : data ? (
         <>
-          <p
-            className="ayah-text enter-late mt-6 max-w-[36rem] text-start"
-            style={{ fontSize: 'clamp(1.45rem, 1.05rem + 1.15vw, 2.5rem)' }}
-          >
-            {stripStandaloneMarks(data.ayah.text)}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <p className="text-sm text-muted-foreground">
-              {data.surah.nameClean} · {toArabicDigits(data.ayah.n)}
+          <div className="he-mihrab mt-6 max-w-[38rem]">
+            <p
+              className="ayah-text enter-late text-center"
+              style={{ fontSize: 'clamp(1.45rem, 1.05rem + 1.15vw, 2.5rem)' }}
+            >
+              {stripStandaloneMarks(data.ayah.text)}
+            </p>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              {data.surah.nameClean}
+              <StarBadge value={toArabicDigits(data.ayah.n)} label={`الآية ${toArabicDigits(data.ayah.n)}`} />
             </p>
             <div className="flex items-center gap-1">
               <button

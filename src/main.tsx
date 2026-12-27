@@ -4,6 +4,7 @@ import App from './App'
 import { registerServiceWorker } from './lib/pwa'
 import './index.css'
 import './styles/home-editorial.css'
+import './styles/home-ornaments.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

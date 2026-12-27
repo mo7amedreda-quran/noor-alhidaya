@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CITIES, detectDefaultCity, getCity } from '@/data/cities'
 import { toArabicDigits } from '@/lib/arabic'
+import { PrayerArc } from './Ornaments'
 import { METHOD_LABELS, type CalcMethod, dayKeyIn, formatTime, nextPrayer, prayerTimes, supportsTimeZones } from '@/lib/prayer-times'
 import { remainingLabel } from '@/lib/plural'
 import { todayKey } from '@/lib/date'
@@ -79,6 +80,7 @@ export function PrayerTimes() {
 
       {next && supportsTimeZones() ? (
         <div className="mt-3 border-t border-border/70 pt-2">
+          <PrayerArc index={Math.max(0, times.findIndex((time) => time.key === next.prayer.key))} />
           <p className="font-display text-lg leading-snug tabular-nums">
             <span className="text-foreground">
               {next.prayer.label} {formatTime(next.prayer.date, city.timeZone)}
