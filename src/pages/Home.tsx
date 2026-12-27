@@ -35,7 +35,7 @@ export default function Home() {
             <div className="mt-6 border-t border-[color:var(--he-line)] pt-6">
               <SectionsIndex />
             </div>
-            <div className="mt-6 border-t border-[color:var(--he-line)] pt-5">
+            <div className="mt-5 border-t border-[color:var(--he-line)] pt-4">
               <RadioStrip />
             </div>
           </div>
