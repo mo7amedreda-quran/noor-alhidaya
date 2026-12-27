@@ -91,13 +91,7 @@ export function RadioStrip() {
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="eyebrow">إذاعة مختارة</p>
-        <Link to="/radio" className="focus-quiet text-[12px] text-primary underline decoration-primary/25 underline-offset-4">
-          كل المحطات
-        </Link>
-      </div>
-      <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-3">
+      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
         {stations.map((station) => {
           const active = player.track?.url === station.url
           const playing = active && player.playing
@@ -129,6 +123,11 @@ export function RadioStrip() {
             </li>
           )
         })}
+        <li className="ms-auto">
+          <Link to="/radio" className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4">
+            كل المحطات
+          </Link>
+        </li>
       </ul>
     </div>
   )
@@ -137,6 +136,9 @@ export function RadioStrip() {
 /** المفضلة وحالة القلب — مدخلان سريعان من بيانات المستخدم نفسه. */
 export function FavoritesPanel() {
   const [favorites] = useStoredValue<unknown[]>('noor:favorites', [])
+
+  // مفيش مفضلة = مفيش لوحة. ما نعرضش «لسه فاضية» لأول زائر.
+  if (favorites.length === 0) return null
 
   return (
     <div>
@@ -147,7 +149,7 @@ export function FavoritesPanel() {
       >
         <span className="inline-flex items-center gap-2">
           <Heart className="size-4 text-muted-foreground" aria-hidden />
-          {favorites.length > 0 ? 'المحفوظات' : 'لسه فاضية'}
+          المحفوظات
         </span>
         <span className="text-[12px] tabular-nums text-muted-foreground">
           {toArabicDigits(favorites.length)} عنصر
