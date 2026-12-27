@@ -89,8 +89,12 @@ export function Header() {
       </Container>
 
       {mobileOpen ? (
-        <div id="mobile-nav" className="border-t border-border/70 md:hidden">
-          <Container className="py-2">
+        // لوحة ثابتة بارتفاع الشاشة تحت الترويسة: لا تتأثر بطولها ولا تدفع الروابط خارج الشاشة
+        <div
+          id="mobile-nav"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-border/70 bg-background/98 backdrop-blur-md md:hidden"
+        >
+          <Container className="py-2 pb-10">
             <Nav variant="stacked" onNavigate={() => setMobileOpen(false)} />
           </Container>
         </div>

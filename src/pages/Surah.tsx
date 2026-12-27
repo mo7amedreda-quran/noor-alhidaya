@@ -11,7 +11,7 @@ import { getBasmala, getSurah, getSurahList } from '@/data/quran'
 import { getTafsirText } from '@/data/tafsir-sources'
 import { TafsirSourceTabs } from '@/components/quran/TafsirSourceTabs'
 import { getTranslationSurah } from '@/data/translation'
-import { DEFAULT_RECITER, RECITERS, ayahAudioFallbackUrl, ayahAudioUrl } from '@/data/reciters'
+import { DEFAULT_RECITER, RECITERS, ayahAudioFallbackUrl, ayahAudioUrl, reciterName } from '@/data/reciters'
 import type { Ayah } from '@/data/types'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { toArabicDigits } from '@/lib/arabic'
@@ -24,6 +24,7 @@ import { setLastRead, toggleFavorite, useFavorites, useStoredValue } from '@/lib
 import { addAyahRead } from '@/lib/wird'
 import { recordKhatmaAyah } from '@/lib/khatma-read'
 import { cn } from '@/lib/utils'
+import { playTrack, setOnEnded, setSpeed as setPlayerSpeed, stop as stopPlayer, usePlayer } from '@/lib/player'
 
 export default function Surah() {
   const params = useParams()
@@ -39,9 +40,6 @@ export default function Surah() {
   const { data: list } = useAsyncData(() => getSurahList(), [])
   const { data: basmala } = useAsyncData(() => getBasmala(), [])
   const [reciter, setReciter] = useStoredValue('noor:reciter', DEFAULT_RECITER)
-  const [current, setCurrent] = useState<number | null>(null)
-  const [buffering, setBuffering] = useState(false)
-  const [audioError, setAudioError] = useState<string | null>(null)
   const [openTafsir, setOpenTafsir] = useState<number | null>(null)
   const [tafsirText, setTafsirText] = useState<string | null>(null)
   const [tafsirLoading, setTafsirLoading] = useState(false)
@@ -57,7 +55,6 @@ export default function Surah() {
   const [moreOpen, setMoreOpen] = useState(false)
   const [showTranslation, setShowTranslation] = useStoredValue('noor:translation', false)
   const [highlight, setHighlight] = useState<number | null>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
   const fallbackTried = useRef(false)
   const favorites = useFavorites()
 
@@ -120,75 +117,90 @@ export default function Surah() {
     }
   }, [startAyah, ayahs.length])
 
+  const player = usePlayer()
+  // الآية الشغّالة حاليًا في هذه السورة (المشغّل مشترك بين الصفحات)
+  const current =
+    player.track?.kind === 'ayah' && player.track.surah === surahNumber && player.track.reciter === reciter
+      ? (player.track.ayah ?? null)
+      : null
+  const buffering = player.buffering && current !== null
+  const audioError = player.error
+
   const play = useCallback(
     (ayah: Ayah) => {
-      const audio = audioRef.current
-      if (!audio) return
-      setAudioError(null)
       fallbackTried.current = false
-      setCurrent(ayah.global)
-      setBuffering(true)
-      audio.src = ayahAudioUrl(reciter, surahNumber, ayah.n)
-      audio.playbackRate = speed
-      audio.loop = repeat
       setLastListened({ surah: surahNumber, ayah: ayah.n })
-      audio.play().catch(() => {
-        setAudioError('تعذّر تشغيل التلاوة. تحقّق من الاتصال أو اختر قارئًا آخر.')
-        setBuffering(false)
-        setCurrent(null)
+      playTrack({
+        kind: 'ayah',
+        title: `${surah?.nameClean ?? ''} — ${ayah.n}`.trim(),
+        subtitle: reciterName(reciter),
+        url: ayahAudioUrl(reciter, surahNumber, ayah.n),
+        href: `/quran/${surahNumber}`,
+        surah: surahNumber,
+        surahName: surah?.nameClean,
+        ayah: ayah.n,
+        reciter,
       })
     },
-    [reciter, speed, repeat, surahNumber, setLastListened],
+    [reciter, surahNumber, surah?.nameClean, setLastListened],
   )
 
   const playSurah = () => {
     if (ayahs.length) play(ayahs[0])
   }
 
-  const stop = () => {
-    const audio = audioRef.current
-    if (audio) {
-      audio.pause()
-      audio.removeAttribute('src')
-    }
-    setCurrent(null)
-    setBuffering(false)
-  }
+  const stop = () => stopPlayer()
 
-  const onEnded = () => {
-    if (repeat) return
-    const index = ayahs.findIndex((ayah) => ayah.global === current)
-    const following = ayahs[index + 1]
-    if (following) play(following)
-    else stop()
-  }
+  // تتابع الآيات: عند نهاية المقطع ننتقل للآية اللي بعدها
+  useEffect(() => {
+    setOnEnded(() => {
+      if (repeat) return
+      const index = ayahs.findIndex((ayah) => ayah.n === current)
+      const following = ayahs[index + 1]
+      if (following) play(following)
+      else stopPlayer()
+    })
+    return () => setOnEnded(null)
+  }, [ayahs, current, repeat, play])
 
   // إعادة تشغيل الآية الحالية عند تغيير القارئ
   useEffect(() => {
-    if (!current) return
-    const ayah = ayahs.find((item) => item.global === current)
-    if (ayah) {
-      const audio = audioRef.current
-      if (!audio) return
-      audio.src = ayahAudioUrl(reciter, surahNumber, ayah.n)
-      audio.play().catch(() => setAudioError('تعذّر تشغيل التلاوة بهذا القارئ.'))
-    }
+    if (current == null) return
+    const ayah = ayahs.find((item) => item.n === current)
+    if (ayah) play(ayah)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reciter])
 
+  // سرعة التلاوة تتحكم في المشغّل المشترك
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.playbackRate = speed
-    audio.loop = repeat
-  }, [speed, repeat])
+    setPlayerSpeed(speed)
+  }, [speed])
+
+  // لو الرابط الأساسي فشل، نجرّب رابطًا بديلًا مرة واحدة
+  useEffect(() => {
+    if (!player.error || current == null || fallbackTried.current) return
+    const ayah = ayahs.find((item) => item.n === current)
+    if (!ayah) return
+    fallbackTried.current = true
+    playTrack({
+      kind: 'ayah',
+      title: `${surah?.nameClean ?? ''} — ${ayah.n}`.trim(),
+      subtitle: reciterName(reciter),
+      url: ayahAudioFallbackUrl(reciter, ayah.global),
+      href: `/quran/${surahNumber}`,
+      surah: surahNumber,
+      surahName: surah?.nameClean,
+      ayah: ayah.n,
+      reciter,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player.error])
 
   // تمرير الصفحة إلى الآية التي تُتلى
   useEffect(() => {
-    if (!current) return
-    const node = ayahs.find((ayah) => ayah.global === current)
-    if (node) document.getElementById(`ayah-${node.n}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [current, ayahs])
+    if (current == null) return
+    document.getElementById(`ayah-${current}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [current])
 
   const loadTafsir = async (ayahNumber: number, sourceId: string) => {
     setTafsirAyah(ayahNumber)
@@ -267,34 +279,19 @@ export default function Surah() {
   return (
     <>
       <div className="sticky top-16 z-30 border-b border-border/70 bg-background/90 backdrop-blur-md md:top-[76px]">
-        <Container className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <Container className="relative flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 sm:py-3">
           <div className="flex items-baseline gap-2">
             <h1 className="font-display text-base font-bold">{surah.nameClean}</h1>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="hidden text-[11px] text-muted-foreground sm:inline">
               {surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · {ayahsLabel(surah.numberOfAyahs)}
             </span>
           </div>
 
           <div className="ms-auto flex flex-wrap items-center gap-1.5">
-            <label className="sr-only" htmlFor="reciter">
-              القارئ
-            </label>
-            <select
-              id="reciter"
-              value={reciter}
-              onChange={(event) => setReciter(event.target.value)}
-              className="focus-quiet max-w-[9.5rem] cursor-pointer rounded-md border border-input bg-transparent px-2 py-1.5 text-xs text-foreground"
-            >
-              {RECITERS.map((option) => (
-                <option key={option.id} value={option.id} className="bg-card">
-                  {option.name}
-                </option>
-              ))}
-            </select>
-
-            <Button size="sm" variant="secondary" onClick={current ? stop : playSurah}>
+            <Button size="sm" variant="secondary" onClick={current ? stop : playSurah} aria-label={current ? 'إيقاف التلاوة' : 'تشغيل السورة'}>
               {current ? <Square className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
-              {current ? 'إيقاف' : 'تشغيل السورة'}
+              <span className="sm:hidden">{current ? 'إيقاف' : 'تشغيل'}</span>
+              <span className="max-sm:hidden">{current ? 'إيقاف' : 'تشغيل السورة'}</span>
             </Button>
 
             <button
@@ -311,10 +308,28 @@ export default function Surah() {
             <div
               id="surah-more"
               className={cn(
-                'flex flex-wrap items-center gap-1.5 max-sm:w-full max-sm:justify-start sm:contents',
+                'flex flex-wrap items-center gap-1.5 sm:contents',
+                // على الموبايل: لوحة عائمة تحت الشريط، مش صفوف إضافية تحجز مساحة من القراءة
+                'max-sm:absolute max-sm:inset-x-3 max-sm:top-full max-sm:z-40 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:rounded-xl max-sm:border max-sm:border-border max-sm:bg-card max-sm:p-3 max-sm:shadow-raised',
                 !moreOpen && 'max-sm:hidden',
               )}
             >
+            <label className="sr-only" htmlFor="reciter">
+              القارئ
+            </label>
+            <select
+              id="reciter"
+              value={reciter}
+              onChange={(event) => setReciter(event.target.value)}
+              className="focus-quiet max-w-[9.5rem] cursor-pointer rounded-md border border-input bg-transparent px-2 py-1.5 text-xs text-foreground"
+            >
+              {RECITERS.map((option) => (
+                <option key={option.id} value={option.id} className="bg-card">
+                  {option.name}
+                </option>
+              ))}
+            </select>
+
             <Button size="sm" variant="secondary" onClick={() => setDownloadOpen(true)}>
               <Download className="size-3.5" aria-hidden />
               تحميل
@@ -325,6 +340,7 @@ export default function Surah() {
             </label>
             <select
               id="speed"
+              dir="ltr"
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
               className="focus-quiet cursor-pointer rounded-md border border-input bg-transparent px-2 py-1.5 text-xs text-foreground"
@@ -623,27 +639,6 @@ export default function Surah() {
         surahName={surah.nameClean}
         ayahCount={surah.numberOfAyahs}
         reciter={reciter}
-      />
-
-      <audio
-        ref={audioRef}
-        onEnded={onEnded}
-        onPlaying={() => setBuffering(false)}
-        onError={() => {
-          setBuffering(false)
-          const audio = audioRef.current
-          const ayah = ayahs.find((item) => item.global === current)
-          if (!audio || !ayah) return
-          if (!fallbackTried.current) {
-            fallbackTried.current = true
-            audio.src = ayahAudioFallbackUrl(reciter, ayah.global)
-            audio.play().catch(() => setAudioError('تعذّر تشغيل التلاوة. تحقّق من الاتصال أو اختر قارئًا آخر.'))
-            return
-          }
-          setAudioError('تعذّر تشغيل التلاوة. تحقّق من الاتصال أو اختر قارئًا آخر.')
-          setCurrent(null)
-        }}
-        preload="none"
       />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">

@@ -6,6 +6,7 @@ import { getSurahList } from '@/data/quran'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { cn } from '@/lib/utils'
+import { pause, playTrack, resume, usePlayer } from '@/lib/player'
 
 /**
  * كل قرّاء mp3quran (٣٠٢ نسخة تلاوة لـ٢٤٦ قارئًا) — بحث فوري، ولكل قارئ
@@ -16,8 +17,7 @@ export default function Reciters() {
   const { data: surahList } = useAsyncData(() => getSurahList(), [])
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
-  const [playingKey, setPlayingKey] = useState<string | null>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const player = usePlayer()
   const searchRef = useRef<HTMLInputElement | null>(null)
 
   const list = editions ?? []
@@ -31,19 +31,23 @@ export default function Reciters() {
   const nameOf = (number: number) => surahList?.find((item) => item.number === number)?.nameClean ?? String(number)
 
   const play = (reciter: ReciterEdition, surah: number) => {
-    const audio = audioRef.current
-    if (!audio) return
-    const key = `${reciter.id}:${surah}`
-    if (playingKey === key) {
-      audio.pause()
-      setPlayingKey(null)
+    const url = surahFileUrl(reciter, surah)
+    // المشغّل مشترك: الصوت يكمّل لما المستخدم يتنقّل
+    if (player.track?.url === url) {
+      if (player.playing) pause()
+      else resume()
       return
     }
-    audio.src = surahFileUrl(reciter, surah)
-    audio
-      .play()
-      .then(() => setPlayingKey(key))
-      .catch(() => setPlayingKey(null))
+    playTrack({
+      kind: 'surah',
+      title: `${nameOf(surah)} — ${reciter.name}`,
+      subtitle: reciter.moshaf,
+      url,
+      href: `/reciters`,
+      surah,
+      surahName: nameOf(surah),
+      reciter: reciter.id,
+    })
   }
 
   return (
@@ -114,8 +118,7 @@ export default function Reciters() {
                   <div className="pb-4">
                     <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-8">
                       {reciter.surahs.map((number) => {
-                        const key = `${reciter.id}:${number}`
-                        const isPlaying = playingKey === key
+                        const isPlaying = player.playing && player.track?.url === surahFileUrl(reciter, number)
                         return (
                           <button
                             key={number}
@@ -151,7 +154,7 @@ export default function Reciters() {
           {!filtered.length ? <li className="py-6 text-sm text-muted-foreground">لا قارئ بهذا الاسم.</li> : null}
         </ul>
       )}
-      <audio ref={audioRef} preload="none" onEnded={() => setPlayingKey(null)} />
+
     </Container>
   )
 }

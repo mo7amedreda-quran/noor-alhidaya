@@ -4,6 +4,8 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
+import { MiniPlayer } from '@/components/player/MiniPlayer'
+import { usePlayer } from '@/lib/player'
 import { lazyWithRetry } from '@/lib/lazy'
 import { ALL_ROUTES } from '@/routes'
 import { useAdhkarReminders } from '@/lib/reminders'
@@ -25,6 +27,12 @@ function PageMeta() {
     applyPageMeta(pathname)
   }, [pathname])
   return null
+}
+
+/** مساحة سفلية بمقدار المشغّل الصغير حتى ما يغطّيش آخر المحتوى. */
+function PlayerSpace() {
+  const player = usePlayer()
+  return player.track ? <div aria-hidden className="h-[4.5rem]" /> : null
 }
 
 export default function App() {
@@ -78,6 +86,8 @@ export default function App() {
           </PageBoundary>
         </main>
         <Footer />
+        <PlayerSpace />
+        <MiniPlayer />
       </div>
     </HashRouter>
   )

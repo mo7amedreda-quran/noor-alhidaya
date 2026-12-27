@@ -113,7 +113,6 @@ export function DownloadDialog({
   const [progress, setProgress] = useState<MergeProgress | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [fullSize, setFullSize] = useState<number | null>(null)
-  const [needsConfirm, setNeedsConfirm] = useState(false)
 
   const available = hasAudio(reciter)
   const clamp = (value: string) => Math.min(ayahCount, Math.max(1, Number(value) || 1))
@@ -126,7 +125,6 @@ export function DownloadDialog({
     setPhase('idle')
     setProgress(null)
     setMessage(null)
-    setNeedsConfirm(false)
     setFullSize(null)
   }, [open, initialFrom, initialTo, ayahCount, defaultReciter])
 
@@ -154,7 +152,6 @@ export function DownloadDialog({
   // أي تغيير في المدى أو القارئ يمسح نتيجة التحميل السابقة
   useEffect(() => {
     setMessage(null)
-    setNeedsConfirm(false)
     setPhase((current) => (current === 'working' ? current : 'idle'))
   }, [from, to, reciter])
 
@@ -179,11 +176,7 @@ export function DownloadDialog({
   }, [])
 
   const start = async () => {
-    if (largeFile && !needsConfirm) {
-      setNeedsConfirm(true)
-      setMessage(`الملف كامل الحجم ${formatBytes(fullSize ?? 0)} — اضغط تأكيد التحميل.`)
-      return
-    }
+    // الضغطة الأولى تبدأ التنزيل فعلًا؛ الحجم مكتوب على الزرار نفسه
     if (from > to) {
       setMessage('حدّد مدى صحيحًا: من آية أصغر من أو تساوي إلى آية.')
       return

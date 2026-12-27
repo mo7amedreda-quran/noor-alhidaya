@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Pause, Play, Radio as RadioIcon, Search, Volume2, X } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
@@ -6,6 +6,7 @@ import { getRadioStations } from '@/data/audio'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { cn } from '@/lib/utils'
+import { pause, playTrack, resume, setSleep, setVolume, stop, usePlayer } from '@/lib/player'
 
 const SLEEP_OPTIONS = [
   { minutes: 0, label: 'بلا مؤقت' },
@@ -18,13 +19,7 @@ export default function Radio() {
   const { data, loading, error: loadError } = useAsyncData(() => getRadioStations(), [])
   const stations = data ?? []
   const [query, setQuery] = useState('')
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [playing, setPlaying] = useState(false)
-  const [volume, setVolume] = useState(0.8)
-  const [sleepMinutes, setSleepMinutes] = useState(0)
-  const [remaining, setRemaining] = useState(0)
-  const [error, setError] = useState<string | null>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const player = usePlayer()
   const searchRef = useRef<HTMLInputElement | null>(null)
 
   const filtered = useMemo(() => {
@@ -33,51 +28,32 @@ export default function Radio() {
     return stations.filter((item) => normalizeArabic(item.name).includes(q))
   }, [stations, query])
 
+  const activeId = stations.find((item) => item.url === player.track?.url)?.id ?? null
   const station = stations.find((item) => item.id === activeId) ?? null
-
-  useEffect(() => {
-    if (!remaining) return
-    const timer = window.setInterval(() => {
-      setRemaining((value) => {
-        if (value <= 1) {
-          audioRef.current?.pause()
-          setPlaying(false)
-          return 0
-        }
-        return value - 1
-      })
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [remaining])
+  const playing = player.playing && activeId !== null
+  const error = player.error
+  const volume = player.volume
+  const sleepMinutes = player.sleepMinutes
+  const remaining = player.sleepRemaining
 
   const start = (id: string) => {
     const next = stations.find((item) => item.id === id)
     if (!next) return
-    const audio = audioRef.current
-    setError(null)
-    setActiveId(id)
-    if (!audio) return
-    audio.src = next.url
-    audio.volume = volume
-    audio.load()
-    audio
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => {
-        setPlaying(false)
-        setError('تعذّر الاتصال بالبث. جرّب محطة أخرى أو أعد المحاولة بعد قليل.')
-      })
+    // المشغّل مشترك: الصوت يكمّل لو المستخدم ساب الصفحة
+    playTrack({
+      kind: 'radio',
+      title: next.name,
+      subtitle: 'بث مباشر',
+      url: next.url,
+      href: '/radio',
+    })
   }
 
   const toggle = () => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (playing) {
-      audio.pause()
-      setPlaying(false)
-      return
-    }
-    if (station) start(station.id)
+    if (!station) return
+    if (playing) pause()
+    else if (player.track?.url === station.url) resume()
+    else start(station.id)
   }
 
   return (
@@ -206,9 +182,7 @@ export default function Radio() {
               step={0.05}
               value={volume}
               onChange={(event) => {
-                const next = Number(event.target.value)
-                setVolume(next)
-                if (audioRef.current) audioRef.current.volume = next
+                setVolume(Number(event.target.value))
               }}
               className="mt-1 h-11 w-full accent-[hsl(var(--primary))]"
             />
@@ -223,10 +197,7 @@ export default function Radio() {
                 <button
                   key={option.minutes}
                   type="button"
-                  onClick={() => {
-                    setSleepMinutes(option.minutes)
-                    setRemaining(option.minutes * 60)
-                  }}
+                  onClick={() => setSleep(option.minutes)}
                   aria-pressed={sleepMinutes === option.minutes}
                   className={cn(
                     'focus-quiet inline-flex min-h-11 items-center rounded-full border px-3.5 text-[11px] transition-colors',
@@ -248,7 +219,6 @@ export default function Radio() {
         </aside>
       </div>
 
-      <audio ref={audioRef} preload="none" onError={() => setError('تعذّر الاتصال بالبث. جرّب محطة أخرى.')} />
     </Container>
   )
 }

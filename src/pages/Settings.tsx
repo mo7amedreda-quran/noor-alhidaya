@@ -76,7 +76,7 @@ export default function Settings() {
                     : 'border-input text-muted-foreground',
                 )}
               >
-                {toArabicDigits(value)}×
+                <span dir="ltr" className="inline-block">{toArabicDigits(value)}×</span>
               </button>
             ))}
           </div>
