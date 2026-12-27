@@ -30,15 +30,15 @@ export default function Home() {
           {/* العمود الرئيسي */}
           <div className="min-w-0 pb-10 pt-8 lg:pe-10">
             <AyahOfDay />
-            <CuspedDivider className="mt-7" />
+            <CuspedDivider className="mt-5" />
             <div className="pt-6">
               <HeartState />
             </div>
             <CuspedDivider className="mt-5" />
-            <div className="pt-5">
+            <div className="pt-4">
               <SectionsIndex />
             </div>
-            <CuspedDivider className="mt-4" />
+            <CuspedDivider className="mt-3" />
             <div className="pt-2">
               <RadioStrip />
             </div>
