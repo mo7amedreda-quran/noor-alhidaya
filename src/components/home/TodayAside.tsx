@@ -5,6 +5,7 @@ import { localizeDigits } from '@/lib/arabic'
 import { formatGregorian, formatHijri } from '@/lib/date'
 import { PrayerTimes } from './PrayerTimes'
 import { WirdStrip } from './WirdStrip'
+import { RadioMiniPanel, ResumePanel } from './SidePanels'
 
 export function TodayAside() {
   const dhikr = useAsyncData(() => getDhikrOfDay(), [])
@@ -46,6 +47,14 @@ export function TodayAside() {
 
       <div className="border-t border-border/70 pt-4">
         <WirdStrip />
+      </div>
+
+      <div className="border-t border-border/70 pt-4">
+        <ResumePanel />
+      </div>
+
+      <div className="border-t border-border/70 pt-4">
+        <RadioMiniPanel />
       </div>
     </aside>
   )

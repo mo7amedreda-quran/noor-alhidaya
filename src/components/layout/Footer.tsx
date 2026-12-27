@@ -15,37 +15,32 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-border/70">
-      <Container className="grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="flex flex-col gap-3">
-          <span className="flex items-center gap-2.5">
-            <Logo size={28} variant="badge" />
-            <span className="font-display text-base font-bold">نور الهداية</span>
-          </span>
+      <Container className="py-8">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="flex items-center gap-2">
+              <Logo size={24} variant="badge" />
+              <span className="font-display text-sm font-bold">نور الهداية</span>
+            </span>
+            <nav aria-label="أقسام الموقع" className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {[...MAIN_LINKS, ...MORE_LINKS].map((path) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className="focus-quiet text-[13px] text-foreground/70 transition-colors hover:text-foreground"
+                >
+                  {byPath(path)?.label ?? path}
+                </Link>
+              ))}
+            </nav>
+          </div>
           {sadaqa?.name ? (
-            <p className="mt-2 border-s-2 border-gold/40 ps-3 text-[13px] leading-6 text-foreground/80">
+            <p className="border-s-2 border-gold/40 ps-3 text-[12.5px] leading-6 text-foreground/70">
               ما يُقرأ هنا صدقة على روح: <span className="font-bold">{sadaqa.name}</span>
               {sadaqa.relation ? ` — ${sadaqa.relation}` : ''}
             </p>
           ) : null}
         </div>
-
-        <nav aria-label="الأقسام" className="flex flex-col gap-2.5">
-          <span className="eyebrow">الأقسام</span>
-          {MAIN_LINKS.map((path) => (
-            <Link key={path} to={path} className="focus-quiet w-fit text-[15px] text-foreground/75 transition-colors hover:text-foreground">
-              {byPath(path)?.label ?? path}
-            </Link>
-          ))}
-        </nav>
-
-        <nav aria-label="المزيد" className="flex flex-col gap-2.5">
-          <span className="eyebrow">المزيد</span>
-          {MORE_LINKS.map((path) => (
-            <Link key={path} to={path} className="focus-quiet w-fit text-[15px] text-foreground/75 transition-colors hover:text-foreground">
-              {byPath(path)?.label ?? path}
-            </Link>
-          ))}
-        </nav>
       </Container>
 
       <Container className="flex flex-col gap-2 border-t border-border/60 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

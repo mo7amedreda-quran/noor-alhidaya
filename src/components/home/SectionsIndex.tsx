@@ -14,23 +14,23 @@ import { toArabicDigits } from '@/lib/arabic'
 interface CardProps {
   index: number
   title: string
+  /** وصف سطر واحد يُعرض تحت العنوان — نص صريح من بيانات الموقع */
+  desc: string
   to?: string
   linkLabel?: string
   planned?: boolean
-  preview: ReactNode
+  preview?: ReactNode
 }
 
-function SectionCard({ index, title, to, planned, preview }: CardProps) {
+function SectionCard({ index, title, desc, to, planned }: CardProps) {
   const inner = (
-    <div className="surface flex items-center justify-between gap-3 p-5">
-      <div className="flex items-baseline gap-2.5">
-        <span className="he-num font-display text-[11px] text-muted-foreground">
-          {toArabicDigits(String(index).padStart(2, '0'))}
-        </span>
-        <span>
-          <h3 className="text-[17px] font-bold">{title}</h3>
-          <span className="he-desc block text-[13px] text-muted-foreground">{preview}</span>
-        </span>
+    <div className="surface items-center">
+      <span className="he-num font-display text-[11px] text-muted-foreground">
+        {toArabicDigits(String(index).padStart(2, '0'))}
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-[17px] font-bold">{title}</h3>
+        <p className="he-desc text-[13px] text-muted-foreground">{desc}</p>
       </div>
       {planned ? (
         <span className="text-[11px] text-muted-foreground">قريبًا</span>
@@ -80,6 +80,7 @@ export function SectionsIndex() {
         <SectionCard
           index={1}
           title="المصحف"
+          desc={featuredSurahs.length ? `١١٤ سورة · ${toArabicDigits(totalAyahs || 6236)} آية` : '١١٤ سورة كاملة بالرسم العثماني'}
           to="/quran"
           linkLabel="افتح المصحف"
           preview={
@@ -107,6 +108,7 @@ export function SectionsIndex() {
         <SectionCard
           index={2}
           title="التفسير"
+          desc={'تفسير الميسر لكل آية، مع السعدي وابن كثير'}
           to="/tafsir"
           linkLabel="التفسير"
           preview={
@@ -128,6 +130,7 @@ export function SectionsIndex() {
         <SectionCard
           index={3}
           title="الأذكار والأدعية"
+          desc={`${toArabicDigits(adhkar.data?.categories.length ?? 0)} أقسام · ${toArabicDigits(adhkar.data?.categories.reduce((sum, item) => sum + item.items.length, 0) ?? 0)} موضعًا`}
           to="/adhkar"
           linkLabel="الأذكار"
           preview={
@@ -149,6 +152,7 @@ export function SectionsIndex() {
         <SectionCard
           index={4}
           title="إذاعة القرآن"
+          desc={`${toArabicDigits(RADIO_STATIONS.length)} محطة بث مباشر قرآن وتلاوة`}
           to="/radio"
           linkLabel="الإذاعة"
           preview={
@@ -168,6 +172,7 @@ export function SectionsIndex() {
         <SectionCard
           index={5}
           title="الأحاديث"
+          desc={`${toArabicDigits(hadith.data?.categories.reduce((sum, item) => sum + item.items.length, 0) ?? 0)} حديثًا في ${toArabicDigits(hadith.data?.categories.length ?? 0)} بابًا`}
           to="/hadith"
           linkLabel="الأحاديث"
           preview={
@@ -181,6 +186,7 @@ export function SectionsIndex() {
         <SectionCard
           index={6}
           title="المكتبة"
+          desc={'فهرس أقسام المحتوى ومصادرها'}
           to="/library"
           preview={<span className="text-[12px]">فهرس أقسام المحتوى ومصادرها</span>}
         />

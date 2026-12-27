@@ -9,8 +9,10 @@ export function PrimaryCta() {
   const hour = new Date().getHours()
   const morning = hour >= 4 && hour < 15
 
-  const target = lastRead ? `/quran/${lastRead.surah}?ayah=${lastRead.ayah}` : '/adhkar'
-  const label = lastRead ? 'اقرأ من حيث توقفت' : morning ? 'أذكار الصباح' : 'أذكار المساء'
+  // الفعل الأقوى في الصفحة يبدأ القراءة دائمًا — الأذكار رابط ثانوي
+  const target = lastRead ? `/quran/${lastRead.surah}?ayah=${lastRead.ayah}` : '/quran/1'
+  const label = lastRead ? 'اقرأ من حيث توقفت' : 'ابدأ من الفاتحة'
+  const adhkar = morning ? 'أذكار الصباح' : 'أذكار المساء'
 
   return (
     <div className="mt-8">
@@ -24,6 +26,9 @@ export function PrimaryCta() {
       <Link to="/quran" className="focus-quiet inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <BookOpen className="size-4" aria-hidden />
         فهرس المصحف
+      </Link>
+      <Link to="/adhkar" className="focus-quiet text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground">
+        {adhkar}
       </Link>
     </div>
     </div>

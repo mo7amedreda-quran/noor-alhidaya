@@ -15,11 +15,11 @@ export default function Home() {
     <div className="home-editorial pb-16">
       <Container>
         {/* سطر تمهيدي + بحث في نفس السطر */}
-        <div className="flex flex-wrap items-end justify-between gap-8 pb-6 pt-10 sm:pt-12">
-          <div className="he-lead flex-1">
+        <div className="grid items-end gap-6 pb-7 pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+          <div className="he-lead min-w-0">
             <Intro />
           </div>
-          <SearchBand className="min-w-[280px] flex-1 sm:max-w-[24rem]" />
+          <SearchBand className="w-full" />
         </div>
       </Container>
 
