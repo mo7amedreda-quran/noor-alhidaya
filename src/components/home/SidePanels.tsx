@@ -166,6 +166,12 @@ export function FavoritesPanel() {
         >
           التفسير
         </Link>
+        <Link
+          to="/reciters"
+          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+        >
+          القرّاء
+        </Link>
       </div>
     </div>
   )
