@@ -20,22 +20,22 @@ const SECTIONS = [
   {
     id: 'hadith',
     title: 'الحديث',
-    to: '/hadith',
+    to: '/hadith?category=2',
     source: 'HadeethEnc.com — الموسوعة الحديثية',
-    detail: 'الأحاديث بأبوابها ودرجاتها وشروحها.',
+    detail: 'أحاديث علوم الحديث ومصطلحه، بأبوابها ودرجاتها وشروحها.',
   },
   {
     id: 'sira',
     title: 'السيرة',
-    to: '/hadith',
-    source: 'باب «السيرة والتاريخ» في HadeethEnc',
-    detail: 'أحاديث السيرة والشمائل من المصدر نفسه.',
+    to: '/hadith?category=7',
+    source: 'قسم «السيرة والتاريخ» في HadeethEnc',
+    detail: 'أحاديث السيرة والشمائل والتاريخ من المصدر نفسه.',
   },
   {
     id: 'fiqh',
     title: 'الفقه والعبادات',
-    to: '/hadith',
-    source: 'أبواب «الفقه وأصوله» و«العبادات» في HadeethEnc',
+    to: '/hadith?category=4',
+    source: 'قسم «الفقه وأصوله» في HadeethEnc',
     detail: 'أحاديث الأحكام والعبادات.',
   },
   {
@@ -51,13 +51,15 @@ export default function Library() {
   const { data: index } = useAsyncData(() => getHadithIndex(), [])
   const hadithTotal = index?.chunks.reduce((sum, chunk) => sum + chunk.ids.length, 0) ?? 0
 
+  // العدّ من قسم المصدر نفسه، لا من بحث في العناوين
+  const SECTION_CATEGORY: Record<string, string> = { hadith: '2', sira: '7', fiqh: '4' }
+
   const count = (id: string) => {
     if (id === 'tafsir') return '١١٤ سورة'
     if (id === 'adhkar') return '١٥٣ ذكرًا'
     if (!index) return ''
-    const category = index.categories.find((item) =>
-      id === 'sira' ? item.title.includes('السيرة') : id === 'fiqh' ? item.title.includes('الفقه') : false,
-    )
+    const categoryId = SECTION_CATEGORY[id]
+    const category = categoryId ? index.categories.find((item) => item.id === categoryId) : undefined
     return category ? `${toArabicDigits(category.count)} حديثًا` : `${toArabicDigits(hadithTotal)} حديثًا`
   }
 

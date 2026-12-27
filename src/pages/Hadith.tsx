@@ -3,6 +3,7 @@ import { Bookmark, BookmarkCheck, ChevronDown, Copy, Search, Share2, X } from 'l
 import { Link, useSearchParams } from 'react-router-dom'
 import { Container } from '@/components/layout/Container'
 import {
+  buildHadithTree,
   getHadithChunk,
   getHadithIndex,
   getHadithSearchIndex,
@@ -14,6 +15,7 @@ import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 import { toggleFavorite, useFavorites } from '@/lib/storage'
 import { cn } from '@/lib/utils'
+import { ChapterTree } from '@/components/hadith/ChapterTree'
 
 const VISIBLE_LIMIT = 25
 
@@ -60,10 +62,18 @@ export default function Hadith() {
     return map
   }, [index])
 
+  const tree = useMemo(() => buildHadithTree(index?.categories ?? []), [index])
+
   const category = useMemo(() => {
     if (!index) return null
     return index.categories.find((item) => item.id === active) ?? null
   }, [index, active])
+
+  // ?category=ID يتغيّر والموقع شغّال (روابط من المكتبة/السيرة) — نتبع الرابط
+  useEffect(() => {
+    const fromUrl = searchParams.get('category')
+    if (fromUrl) setActive(fromUrl)
+  }, [searchParams])
 
   // الصفحة تفتح على محتوى: باب افتراضي بدل شاشة فاضية
   useEffect(() => {
@@ -211,42 +221,29 @@ export default function Hadith() {
       <div className="flex flex-col gap-4 lg:sticky lg:top-24">
       {!searchResults ? (
         <div className="flex flex-col gap-3">
-          <label htmlFor="hadith-category" className="text-[12px] text-muted-foreground">
-            الباب
-          </label>
-          <select
-            id="hadith-category"
-            value={active ?? ''}
-            onChange={(event) => setActive(event.target.value || null)}
-            className="focus-quiet min-h-11 w-full cursor-pointer rounded-lg border border-input bg-card/40 px-3 text-[13px] text-foreground"
-          >
-            <option value="" className="bg-card">
-              اختر بابًا ({toArabicDigits(index?.categories.length ?? 0)} بابًا)
-            </option>
-            {(index?.categories ?? []).map((item) => (
-              <option key={item.id} value={item.id} className="bg-card">
-                {item.title} — {toArabicDigits(item.count)}
-              </option>
-            ))}
-          </select>
-          <div className="flex flex-wrap gap-2">
-            {(index?.categories ?? []).slice(0, 5).map((item) => (
+          <p className="text-[12px] text-muted-foreground">
+            الأبواب — {toArabicDigits(index?.categories.length ?? 0)} بابًا في {toArabicDigits(tree.length)} أقسام
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {tree.map((root) => (
               <button
-                key={item.id}
+                key={root.id}
                 type="button"
-                onClick={() => setActive(item.id)}
-                aria-pressed={active === item.id}
+                onClick={() => setActive(root.id)}
+                aria-pressed={active === root.id}
                 className={cn(
-                  'focus-quiet inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] transition-colors',
-                  active === item.id
-                    ? 'border-gold/60 text-foreground'
+                  'focus-quiet inline-flex min-h-9 items-center rounded-full border px-3 text-[12px] transition-colors',
+                  active === root.id
+                    ? 'border-gold/60 bg-gold-soft/40 text-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground',
                 )}
               >
-                {item.title}
+                {root.title}
+                <span className="ms-1.5 tabular-nums text-[10px] opacity-70">{toArabicDigits(root.count)}</span>
               </button>
             ))}
           </div>
+          <ChapterTree roots={tree} active={active} onSelect={setActive} />
         </div>
       ) : null}
 
@@ -296,6 +293,17 @@ export default function Hadith() {
       ) : null}
       {searchResults && !searchResults.length ? (
         <p className="mt-8 text-sm text-muted-foreground">لا نتائج لهذا البحث.</p>
+      ) : null}
+
+      {/* عنوان الباب المفتوح ظاهر فوق أحاديثه، مش جوه القائمة بس */}
+      {category && !searchResults ? (
+        <header className="mt-2 max-w-[46rem] border-b border-border/60 pb-3">
+          <h2 className="font-display text-[19px] font-bold text-foreground">{category.title}</h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            {toArabicDigits(filteredItems.length)} حديثًا في هذا الباب
+            {grade !== 'all' ? ' بعد تصفية الدرجة' : ''}
+          </p>
+        </header>
       ) : null}
 
       <div className="mt-4 flex max-w-[46rem] flex-col">

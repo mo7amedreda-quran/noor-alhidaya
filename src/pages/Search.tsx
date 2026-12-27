@@ -45,7 +45,16 @@ export default function Search() {
   const { data: surahs } = useAsyncDataSafe()
   const inputRef = useRef<HTMLInputElement | null>(null)
 
+  // لينك مباشر (#/search?q=...) أو رجوع: المربع يعرض نفس الكلمة اللي النتائج عنها
   useEffect(() => {
+    setDraft(query)
+  }, [query])
+
+  const previousQuery = useRef(query)
+
+  useEffect(() => {
+    const queryChanged = previousQuery.current !== query
+    previousQuery.current = query
     const trimmed = query.trim()
     if (trimmed.length < 2) {
       setHits(null)
@@ -53,8 +62,14 @@ export default function Search() {
     }
     let alive = true
     setStatus('loading')
-    // بحث جديد = فلتر سورة جديد؛ ما نرثش فلتر بحث قديم بصمت
-    setSurahFilter('')
+    // بحث جديد = فلاتر جديدة؛ ما نرثش فلتر سورة ولا فرز من بحث قديم بصمت
+    if (queryChanged) {
+      setSurahFilter('')
+      if (sort !== 'mushaf') {
+        setSort('mushaf')
+        return
+      }
+    }
     const stored = (() => {
       try {
         const raw = sessionStorage.getItem('noor:search-view')

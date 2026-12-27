@@ -47,9 +47,11 @@ check('التصفير يرجع صفر', /٠/.test(await page.locator('button[ari
 // الأحاديث
 await page.goto(BASE + '#/hadith', { waitUntil: 'networkidle' })
 await page.waitForTimeout(2200)
-await page.selectOption('#hadith-category', { index: 3 })
-await page.waitForTimeout(1600)
+// الشجرة: نفتح قسم «العقيدة» من شرائح الأقسام السبعة
+await page.getByRole('button', { name: /^العقيدة/ }).first().click()
+await page.waitForTimeout(1800)
 check('اختيار باب يحمّل أحاديث', (await page.locator('main article').count()) > 0)
+check('عنوان الباب ظاهر', (await page.locator('main h2').first().innerText()).includes('العقيدة'))
 for (const g of ['صحيح', 'حسن', 'ضعيف', 'كل الدرجات']) {
   await page.getByRole('button', { name: g, exact: true }).click()
   await page.waitForTimeout(600)

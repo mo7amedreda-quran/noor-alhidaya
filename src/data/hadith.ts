@@ -38,6 +38,38 @@ export interface HadithIndexEntry {
   title: string
   count: number
   ids: string[]
+  /** الباب الأب في شجرة HadeethEnc — null للجذور السبعة */
+  parentId?: string | null
+}
+
+export interface HadithTreeNode extends HadithIndexEntry {
+  children: HadithTreeNode[]
+}
+
+/** يبني شجرة الأبواب من `parentId` القادم من المصدر نفسه (٤ مستويات). */
+export function buildHadithTree(categories: HadithIndexEntry[]): HadithTreeNode[] {
+  const nodes = new Map<string, HadithTreeNode>()
+  for (const category of categories) nodes.set(category.id, { ...category, children: [] })
+  const roots: HadithTreeNode[] = []
+  for (const node of nodes.values()) {
+    const parent = node.parentId ? nodes.get(node.parentId) : null
+    if (parent) parent.children.push(node)
+    else roots.push(node)
+  }
+  const order = (list: HadithTreeNode[]) => list.sort((a, b) => Number(a.id) - Number(b.id))
+  const walk = (list: HadithTreeNode[]) => {
+    order(list)
+    for (const item of list) walk(item.children)
+  }
+  walk(roots)
+  return roots
+}
+
+/** كل الأبواب الفرعية تحت باب (بما فيها نفسه) — للعدّ الصحيح بلا تكرار. */
+export function descendantIds(node: HadithTreeNode): string[] {
+  const out = [node.id]
+  for (const child of node.children) out.push(...descendantIds(child))
+  return out
 }
 
 export interface HadithChunk {
