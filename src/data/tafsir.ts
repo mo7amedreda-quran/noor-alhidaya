@@ -13,6 +13,14 @@ export function getTafsir(surahNumber: number): Promise<TafsirSurah> {
   )
 }
 
+/** تفسير محلي لكتاب آخر (ابن كثير) — نفس شكل ملفات الميسر. */
+export function getTafsirBook(
+  book: string,
+  surahNumber: number,
+): Promise<TafsirSurah & { ayahs: { n: number; text: string }[] }> {
+  return fetchData(`tafsir/${book}-${pad(surahNumber)}.json`)
+}
+
 export async function getTafsirForAyah(surahNumber: number, ayahNumber: number): Promise<string | null> {
   const data = await getTafsir(surahNumber)
   return data.ayahs.find((a) => a.n === ayahNumber)?.text ?? null

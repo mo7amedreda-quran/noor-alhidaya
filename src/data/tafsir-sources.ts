@@ -1,4 +1,4 @@
-import { getTafsir } from './tafsir'
+import { getTafsir, getTafsirBook } from './tafsir'
 
 /**
  * مصادر التفسير. المحلي (الميسر) يعمل دون اتصال، والبعيدة من مستودع
@@ -11,7 +11,9 @@ export interface TafsirSource {
   author: string
   century: string
   book: string
-  remote?: { kind: 'cdn'; slug: string } | { kind: 'quranenc'; key: string }
+  remote?: { kind: 'quranenc'; key: string }
+  /** ملف محلي في public/data/tafsir */
+  local?: string
 }
 
 export const TAFSIR_SOURCES: TafsirSource[] = [
@@ -36,37 +38,17 @@ export const TAFSIR_SOURCES: TafsirSource[] = [
     author: 'إسماعيل بن عمر ابن كثير',
     century: 'القرن الثامن الهجري',
     book: 'تفسير القرآن العظيم',
-    remote: { kind: 'cdn', slug: 'ar-tafsir-ibn-kathir' },
+    local: 'ibnkathir',
   },
 ]
-
-const CDN = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir'
-const cache = new Map<string, Promise<Record<number, string>>>()
-
-async function loadRemote(slug: string, surah: number): Promise<Record<number, string>> {
-  const key = `${slug}:${surah}`
-  const cached = cache.get(key)
-  if (cached) return cached
-  const request = fetch(`${CDN}/${slug}/${surah}.json`)
-    .then((response) => {
-      if (!response.ok) throw new Error(`تعذّر تحميل المصدر (${response.status})`)
-      return response.json() as Promise<{ ayahs?: { ayah: number; text: string }[] } | { text: string }[]>
-    })
-    .then((data) => {
-      // مصدران بصيغتين: {ayahs:[{ayah,text}]} أو مصفوفة [{text}] بترتيب الآيات
-      const list = (Array.isArray(data) ? data : data.ayahs) ?? []
-      return Object.fromEntries(
-        list.map((item: { ayah?: number; text: string }, index: number) => [item.ayah ?? index + 1, item.text]),
-      )
-    })
-  cache.set(key, request)
-  request.catch(() => cache.delete(key))
-  return request
-}
 
 /** نص التفسير لآية واحدة من المصدر المختار. */
 export async function getTafsirText(sourceId: string, surah: number, ayah: number): Promise<string> {
   const source = TAFSIR_SOURCES.find((item) => item.id === sourceId) ?? TAFSIR_SOURCES[0]
+  if (source.local) {
+    const book = await getTafsirBook(source.local, surah)
+    return book.ayahs.find((item) => item.n === ayah)?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
+  }
   if (!source.remote) {
     const local = await getTafsir(surah)
     return local.ayahs.find((item) => item.n === ayah)?.text ?? 'لا يوجد تفسير لهذه الآية في المصدر.'
@@ -86,6 +68,5 @@ export async function getTafsirText(sourceId: string, surah: number, ayah: numbe
     if (!text) throw new Error('لا يوجد نص لهذه الآية في هذا المصدر')
     return text
   }
-  const map = await loadRemote(source.remote.slug, surah)
-  return map[ayah] ?? 'لا يوجد تفسير لهذه الآية في هذا المصدر.'
+  throw new Error('مصدر غير معروف')
 }

@@ -16,7 +16,8 @@ export const SOURCES: Record<'quran' | 'tafsir' | 'adhkar' | 'audio' | 'radio', 
   },
   tafsir: {
     label: 'التفسير',
-    detail: 'تفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.',
+    detail:
+      'الميسر: مجمع الملك فهد لطباعة المصحف الشريف عبر QuranEnc.com (V1.0.1) · السعدي: QuranEnc.com · ابن كثير: مركز تفسير للدراسات القرآنية، رخصة CC BY 4.0.',
   },
   adhkar: {
     label: 'الأذكار',
@@ -105,3 +106,8 @@ export const ATTRIBUTIONS: {
 ]
 
 export type SourceKey = keyof typeof SOURCES
+
+
+/** نسبة تفسير ابن كثير — مركز تفسير، رخصة CC BY 4.0. */
+export const IBNKATHEER_CREDIT =
+  'تفسير ابن كثير — قاعدة بيانات مركز تفسير للدراسات القرآنية (tafsir.net)، رخصة CC BY 4.0، بلا تعديل.'
