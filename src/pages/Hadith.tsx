@@ -60,6 +60,16 @@ export default function Hadith() {
     return index.categories.find((item) => item.id === active) ?? null
   }, [index, active])
 
+  // الصفحة تفتح على محتوى: باب افتراضي بدل شاشة فاضية
+  useEffect(() => {
+    if (active || !index?.categories.length) return
+    const preferred =
+      index.categories.find((item) => item.title === 'الإيمان') ??
+      index.categories.find((item) => item.title.includes('الإيمان')) ??
+      index.categories[0]
+    setActive(preferred.id)
+  }, [index, active])
+
   // تحميل حزمة/حزم الباب المختار فقط
   useEffect(() => {
     if (!category) {
