@@ -6,7 +6,7 @@ import { searchAyat } from '@/data/quran'
 import type { AyahSearchHit } from '@/data/types'
 import { toArabicDigits } from '@/lib/arabic'
 
-export function SearchBand() {
+export function SearchBand({ className }: { className?: string } = {}) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<AyahSearchHit[] | null>(null)
@@ -39,7 +39,7 @@ export function SearchBand() {
   }, [query])
 
   return (
-    <section aria-labelledby="search-band-title">
+    <section aria-labelledby="search-band-title" className={className}>
       <div className="flex items-center gap-4">
         <h2 id="search-band-title" className="eyebrow">
           ابحث في المصحف

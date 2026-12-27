@@ -6,29 +6,41 @@ import { SearchBand } from '@/components/home/SearchBand'
 import { SectionsIndex } from '@/components/home/SectionsIndex'
 import { HeartState } from '@/components/home/HeartState'
 
+/**
+ * الرئيسية باتجاه «هادئ ومصحفي»: ورقي، خطوط شعرية، فهرس مرقّم، وعمود جانبي واحد.
+ * التغيير مقصور على هذه الصفحة — باقي الصفحات على تصميمها الحالي لحد ما يُعتمد الاتجاه.
+ */
 export default function Home() {
   return (
-    <div className="pb-6">
+    <div className="home-editorial pb-16">
       <Container>
-        <div className="grid gap-10 pt-12 sm:pt-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-12">
-          <Intro />
-          <AyahOfDay />
+        {/* سطر تمهيدي + بحث في نفس السطر */}
+        <div className="flex flex-wrap items-end justify-between gap-8 pb-6 pt-10 sm:pt-12">
+          <div className="he-lead flex-1">
+            <Intro />
+          </div>
+          <SearchBand className="min-w-[280px] flex-1 sm:max-w-[24rem]" />
         </div>
       </Container>
 
-      <Container className="mt-10 sm:mt-12 lg:mt-10">
-        <SearchBand />
-      </Container>
+      <Container>
+        <div className="grid border-t border-[color:var(--he-line-2)] lg:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* العمود الرئيسي */}
+          <div className="min-w-0 pb-10 pt-8 lg:pe-10">
+            <AyahOfDay />
+            <div className="mt-10 border-t border-[color:var(--he-line)] pt-8">
+              <HeartState />
+            </div>
+            <div className="mt-10 border-t border-[color:var(--he-line)] pt-8">
+              <SectionsIndex />
+            </div>
+          </div>
 
-      <Container className="mt-12 sm:mt-14 lg:mt-10">
-        <div className="grid items-start gap-10 border-t border-border/60 pt-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-14">
-          <TodayAside />
-          <HeartState />
+          {/* العمود الجانبي */}
+          <div className="he-side border-[color:var(--he-line)] pb-10 pt-8 lg:border-s lg:ps-8">
+            <TodayAside />
+          </div>
         </div>
-      </Container>
-
-      <Container className="mt-16 sm:mt-20 lg:mt-12">
-        <SectionsIndex />
       </Container>
     </div>
   )

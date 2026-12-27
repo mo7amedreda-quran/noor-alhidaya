@@ -174,11 +174,14 @@ export default function Sadaqa() {
                 </div>
               </>
             ) : (
-              <p className="mt-2 text-[13px] leading-6 text-muted-foreground">لم تُضف أي اسم بعد…</p>
+              <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
+                ابدأ بإضافة اسم من النموذج، وهتلاقي هنا الختمة والوِرد المرتبطين بالإهداء.
+              </p>
             )}
           </div>
 
-          <div className="surface p-5">
+          {/* سجلّ الإهداءات يظهر لما يكون فيه سجل؛ حالة الفراغ واحدة في «الإهداء الحالي» */}
+          <div className={entries.length ? 'surface p-5' : 'hidden'} aria-hidden={entries.length ? undefined : true}>
             <p className="eyebrow">سجلّ الإهداءات</p>
             {entries.length ? (
               <ul className="mt-3 flex flex-col gap-2 text-[13px]">
@@ -219,9 +222,7 @@ export default function Sadaqa() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="mt-2 text-[13px] text-muted-foreground">لم تُضف أي اسم بعد…</p>
-            )}
+            ) : null}
           </div>
 
           {hadith ? (

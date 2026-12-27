@@ -1,0 +1,222 @@
+/* اتجاه ١ — هادئ ومصحفي: مطبّق على الصفحة الرئيسية فقط.
+   ورقي وأبيض، خطوط شعرية بلا ظلال، أخضر زيتي، وفهرس مرقّم بدل شبكة الكروت. */
+
+.home-editorial {
+  --he-paper: #fbf9f4;
+  --he-ink: #1b1e19;
+  --he-muted: #6b6f65;
+  --he-muted-2: #8a8d82;
+  --he-olive: #55654b;
+  --he-olive-deep: #3e4b36;
+  --he-wash: #f1eee4;
+  --he-line: #e3dfd3;
+  --he-line-2: #d2ccba;
+  background: var(--he-paper);
+  color: var(--he-ink);
+  font-family: 'Noto Naskh Arabic', Georgia, serif;
+}
+
+.dark .home-editorial {
+  --he-paper: #101310;
+  --he-ink: #ece9df;
+  --he-muted: #a3a69b;
+  --he-muted-2: #8a8d82;
+  --he-olive: #8fa383;
+  --he-olive-deep: #b9c9ac;
+  --he-wash: #191d17;
+  --he-line: #262b23;
+  --he-line-2: #333a2e;
+}
+
+/* مساحة أوسع وأنفاس أهدأ */
+.home-editorial .he-wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 640px) {
+  .home-editorial .he-wrap {
+    padding-inline: 32px;
+  }
+}
+
+/* الكروت تبقى صفوفًا بخط شعري */
+.home-editorial .surface {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.home-editorial .eyebrow {
+  color: var(--he-olive-deep);
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  letter-spacing: 0;
+}
+
+/* الآية بخط أميري */
+.home-editorial .ayah-text {
+  font-family: 'Amiri Quran', Georgia, serif;
+  color: var(--he-ink);
+  text-align: center;
+  line-height: 2.05;
+}
+
+/* الحالات: نص واحد متصل بدل شبكة كروت — مفيش فراغ ميت */
+.home-editorial .he-moods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0;
+  line-height: 2.4;
+}
+.home-editorial .he-moods > * {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-size: 16px;
+  color: #3c4138;
+  white-space: nowrap;
+}
+.home-editorial .he-moods > *:hover {
+  color: var(--he-olive-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-editorial .he-moods > *:not(:last-child)::after {
+  /* النص الفاصل للعرض فقط، بلا إضافة لاسم الزر لقارئ الشاشة */
+  content: '·' / '';
+  color: var(--he-line-2);
+  margin-inline: 9px;
+}
+
+/* الفهرس المرقّم */
+.home-editorial .he-index {
+  border-top: 1px solid var(--he-line);
+}
+.home-editorial .he-index > * {
+  border-bottom: 1px solid var(--he-line);
+}
+.home-editorial .he-index > *:hover {
+  background: var(--he-wash);
+}
+.home-editorial .he-index .surface {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 16px 4px;
+  min-height: 0;
+}
+.home-editorial .he-index .surface > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  width: 100%;
+}
+.home-editorial .he-index .he-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--he-muted);
+}
+.home-editorial .he-index .he-desc p,
+.home-editorial .he-index .he-desc figure,
+.home-editorial .he-index .he-desc div {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--he-muted);
+  display: inline;
+  -webkit-line-clamp: unset;
+}
+.home-editorial .he-index .he-desc span {
+  display: inline;
+}
+.home-editorial .he-index .he-desc blockquote {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.home-editorial .he-index .he-desc svg {
+  display: none;
+}
+.home-editorial .he-index .he-num {
+  font-family: 'Amiri Quran', Georgia, serif;
+  font-size: 15px;
+  color: var(--he-olive);
+}
+.home-editorial .he-index h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--he-ink);
+}
+.home-editorial .he-index .he-desc {
+  font-size: 13.5px;
+  color: var(--he-muted);
+  line-height: 1.7;
+  margin-top: 2px;
+}
+
+/* العمود الجانبي: لوحات بخط شعري */
+.home-editorial .he-side > * + * {
+  border-top: 1px solid var(--he-line);
+  margin-top: 0;
+  padding-top: 22px;
+}
+.home-editorial .he-side > * {
+  padding-bottom: 22px;
+}
+
+/* السطر التمهيدي: نص تمهيدي هادئ مش عنوان ضخم */
+.home-editorial .he-lead h1 {
+  font-size: clamp(19px, 1.4vw + 14px, 23px);
+  line-height: 1.75;
+  font-weight: 600;
+  max-width: 34ch;
+  color: var(--he-ink);
+}
+.home-editorial .he-lead p {
+  font-size: 13.5px;
+  color: var(--he-muted);
+  margin-top: 6px;
+}
+
+/* روابط ونصوص */
+.home-editorial a {
+  color: inherit;
+}
+.home-editorial .text-muted-foreground {
+  color: var(--he-muted);
+}
+.home-editorial .border-border\/60,
+.home-editorial .border-border\/70,
+.home-editorial .border-t {
+  border-color: var(--he-line);
+}
+.home-editorial .text-primary {
+  color: var(--he-olive-deep);
+}
+.home-editorial .bg-primary {
+  background: var(--he-olive);
+  color: #f7f5ec;
+}
+.home-editorial input {
+  color: var(--he-ink);
+}
+.home-editorial .page-title,
+.home-editorial h1,
+.home-editorial h2 {
+  font-family: 'Noto Naskh Arabic', Georgia, serif;
+  color: var(--he-ink);
+}

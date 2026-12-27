@@ -20,14 +20,17 @@ interface CardProps {
   preview: ReactNode
 }
 
-function SectionCard({ index, title, to, planned }: CardProps) {
+function SectionCard({ index, title, to, planned, preview }: CardProps) {
   const inner = (
     <div className="surface flex items-center justify-between gap-3 p-5">
       <div className="flex items-baseline gap-2.5">
-        <span className="font-display text-[11px] text-muted-foreground">
+        <span className="he-num font-display text-[11px] text-muted-foreground">
           {toArabicDigits(String(index).padStart(2, '0'))}
         </span>
-        <h3 className="text-[17px] font-bold">{title}</h3>
+        <span>
+          <h3 className="text-[17px] font-bold">{title}</h3>
+          <span className="he-desc block text-[13px] text-muted-foreground">{preview}</span>
+        </span>
       </div>
       {planned ? (
         <span className="text-[11px] text-muted-foreground">قريبًا</span>
@@ -73,7 +76,7 @@ export function SectionsIndex() {
         <div className="rule-gold flex-1" aria-hidden />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="he-index mt-6">
         <SectionCard
           index={1}
           title="المصحف"

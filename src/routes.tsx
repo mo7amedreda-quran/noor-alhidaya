@@ -132,9 +132,9 @@ export const ALL_ROUTES: RouteItem[] = [
     description: 'محطات السيرة النبوية بمصادرها.',
     icon: ScrollText,
     element: <Sira />,
-    inNav: false,
+    inNav: true,
     inFooter: true,
-    status: 'planned',
+    status: 'ready',
   },
   {
     path: '/library',
