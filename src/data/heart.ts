@@ -68,7 +68,7 @@ export const HEART_STATES: HeartState[] = [
     id: 'tired',
     label: 'تعبان',
     icon: 'BatteryLow',
-    ayahRefs: [{ surah: 94, ayah: 5 }, { surah: 94, ayah: 6 }, { surah: 2, ayah: 286 }, { surah: 65, ayah: 7 }, { surah: 3, ayah: 146 }],
+    ayahRefs: [{ surah: 94, ayah: 5 }, { surah: 94, ayah: 6 }, { surah: 2, ayah: 286 }, { surah: 3, ayah: 146 }],
     dhikrKeywords: ['العجز', 'الهم', 'التوكل'],
   },
   {
@@ -96,7 +96,7 @@ export const HEART_STATES: HeartState[] = [
     id: 'forgiveness',
     label: 'مغفرة',
     icon: 'Eraser',
-    ayahRefs: [{ surah: 39, ayah: 53 }, { surah: 3, ayah: 135 }, { surah: 71, ayah: 10 }, { surah: 11, ayah: 90 }, { surah: 2, ayah: 222 }],
+    ayahRefs: [{ surah: 39, ayah: 53 }, { surah: 3, ayah: 135 }, { surah: 71, ayah: 10 }, { surah: 11, ayah: 90 }],
     dhikrKeywords: ['الاستغفار', 'التوبة'],
   },
   {
@@ -124,7 +124,7 @@ export const HEART_STATES: HeartState[] = [
     id: 'strength',
     label: 'قوة',
     icon: 'Dumbbell',
-    ayahRefs: [{ surah: 8, ayah: 65 }, { surah: 47, ayah: 7 }, { surah: 3, ayah: 200 }, { surah: 41, ayah: 30 }, { surah: 22, ayah: 40 }],
+    ayahRefs: [{ surah: 47, ayah: 7 }, { surah: 3, ayah: 200 }, { surah: 41, ayah: 30 }],
     dhikrKeywords: ['القوة', 'التوكل', 'حسبي'],
   },
   {

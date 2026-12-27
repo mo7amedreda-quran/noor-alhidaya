@@ -7,6 +7,7 @@ import type { AyahSearchHit } from '@/data/types'
 import { toArabicDigits } from '@/lib/arabic'
 import { resultsLabel } from '@/lib/plural'
 import type { SearchSort } from '@/data/quran'
+import { searchHadith, type HadithSearchHit } from '@/data/hadith'
 import { highlightMatches, rootLabel } from '@/lib/highlight'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 
@@ -30,6 +31,10 @@ export default function Search() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [surahFilter, setSurahFilter] = useState('')
   const [sort, setSort] = useState<SearchSort>('mushaf')
+  // نوع النتيجة: آيات أو أحاديث، ودرجة الحديث لما النوع أحاديث
+  const [kind, setKind] = useState<'quran' | 'hadith'>('quran')
+  const [degree, setDegree] = useState<'all' | 'sahih' | 'hasan' | 'daif'>('all')
+  const [hadithHits, setHadithHits] = useState<HadithSearchHit[] | null>(null)
   const [counts, setCounts] = useState<Record<string, number>>({})
   // عدد المعروض محفوظ للجلسة، فالبقاء والرجوع من نتيجة لا يعيده إلى ٢٠
   const VIEW_KEY = 'noor:search-view'
@@ -91,6 +96,34 @@ export default function Search() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, sort])
+
+  // بحث الأحاديث: نفس قاعدة الكلمة كاملة، والدرجة من المصدر
+  useEffect(() => {
+    if (kind !== 'hadith') {
+      setHadithHits(null)
+      return
+    }
+    const trimmed = query.trim()
+    if (trimmed.length < 2) {
+      setHadithHits(null)
+      return
+    }
+    let alive = true
+    setStatus('loading')
+    searchHadith(trimmed, 60)
+      .then((hits) => {
+        if (!alive) return
+        setHadithHits(hits)
+        setStatus('idle')
+      })
+      .catch(() => alive && setStatus('error'))
+    return () => {
+      alive = false
+    }
+  }, [query, kind])
+
+  const degreeClass = (grade: string) => (/ضعيف/.test(grade) ? 'daif' : /حسن/.test(grade) ? 'hasan' : /صحيح/.test(grade) ? 'sahih' : 'other')
+  const filteredHadith = hadithHits ? (degree === 'all' ? hadithHits : hadithHits.filter((hit) => degreeClass(hit.grade) === degree)) : null
 
   // عدّ النتائج لكل كلمة مقترحة (يُحسب مرة واحدة)
   useEffect(() => {
@@ -228,7 +261,80 @@ export default function Search() {
         {status === 'loading' ? <p className="text-sm text-muted-foreground">جارٍ البحث…</p> : null}
         {status === 'error' ? <p className="text-sm text-muted-foreground">تعذّر البحث الآن.</p> : null}
 
-        {filtered ? (
+        {query.trim().length >= 2 ? (
+          <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="نوع النتيجة">
+            {([
+              { id: 'quran', label: 'آيات' },
+              { id: 'hadith', label: 'أحاديث' },
+            ] as const).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setKind(option.id)}
+                aria-pressed={kind === option.id}
+                className={`focus-quiet inline-flex min-h-10 items-center rounded-full border px-3.5 text-[12px] transition-colors ${
+                  kind === option.id
+                    ? 'border-gold/60 bg-gold-soft/40 text-foreground'
+                    : 'border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+            {kind === 'hadith'
+              ? ([
+                  { id: 'all', label: 'كل الدرجات' },
+                  { id: 'sahih', label: 'صحيح' },
+                  { id: 'hasan', label: 'حسن' },
+                  { id: 'daif', label: 'ضعيف' },
+                ] as const).map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setDegree(option.id)}
+                    aria-pressed={degree === option.id}
+                    className={`focus-quiet inline-flex min-h-10 items-center rounded-full border px-3 text-[12px] transition-colors ${
+                      degree === option.id
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))
+              : null}
+          </div>
+        ) : null}
+
+        {kind === 'hadith' ? (
+          <div>
+            {filteredHadith ? (
+              <p role="status" aria-live="polite" className="text-sm text-foreground/85">
+                {resultsLabel(filteredHadith.length)}
+                <span className="text-muted-foreground"> — من نصوص الأحاديث</span>
+              </p>
+            ) : null}
+            {filteredHadith && filteredHadith.length ? (
+              <ul className="mt-4 flex flex-col">
+                {filteredHadith.map((hit) => (
+                  <li key={hit.id} className="border-b border-border/60 py-4">
+                    <Link to={`/hadith?q=${encodeURIComponent(query.trim())}`} className="focus-quiet block">
+                      <p className="line-clamp-3 text-[15px] leading-8 text-foreground">{hit.text}</p>
+                      <p className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                        {hit.grade ? <span className="text-foreground/80">{hit.grade}</span> : null}
+                        <span className="text-primary underline decoration-primary/25 underline-offset-4">افتح في الأحاديث</span>
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : filteredHadith ? (
+              <p className="mt-4 text-sm text-muted-foreground">لا أحاديث مطابقة بهذه الدرجة.</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {kind === 'quran' && filtered ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" aria-live="polite" className="text-sm text-foreground/85">
               {resultsLabel(filtered.length)}

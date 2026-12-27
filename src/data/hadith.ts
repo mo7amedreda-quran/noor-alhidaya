@@ -1,4 +1,5 @@
 import { fetchData } from './quran'
+import { normalizeArabic, wordMatches } from '@/lib/arabic'
 
 /**
  * الأحاديث: النص والراوي والدرجة والمرجع كما وردت في HadeethEnc API بلا تعديل.
@@ -119,6 +120,13 @@ export interface HadithSearchEntry {
   c: string
 }
 
+export interface HadithSearchHit {
+  id: string
+  text: string
+  grade: string
+  chunk: string
+}
+
 let searchPromise: Promise<HadithSearchEntry[]> | null = null
 
 export function getHadithSearchIndex(): Promise<HadithSearchEntry[]> {
@@ -129,4 +137,37 @@ export function getHadithSearchIndex(): Promise<HadithSearchEntry[]> {
     })
   }
   return searchPromise
+}
+
+/**
+ * بحث في نص الأحاديث بالكلمة كاملة (نفس قاعدة بحث الآيات)، مع تحميل الحزمة
+ * اللي فيها الحديث لمعرفة درجته كما وردت في المصدر.
+ */
+export async function searchHadith(
+  query: string,
+  limit = 40,
+): Promise<HadithSearchHit[]> {
+  const tokens = normalizeArabic(query).split(' ').filter(Boolean)
+  if (!tokens.length) return []
+  const index = await getHadithSearchIndex()
+  const matched = index
+    .filter((entry) => {
+      const words = normalizeArabic(entry.t).split(' ').filter(Boolean)
+      return tokens.every((token) => words.some((word) => wordMatches(word, token)))
+    })
+    .slice(0, limit)
+
+  const files = [...new Set(matched.map((entry) => entry.c))]
+  const chunks = await Promise.all(
+    files.map((file) => getHadithChunk(file).catch(() => [] as HadithItem[])),
+  )
+  const byId = new Map<string, HadithItem>()
+  for (const chunk of chunks) for (const item of chunk) byId.set(item.id, item)
+
+  return matched.map((entry) => ({
+    id: entry.i,
+    text: entry.t,
+    chunk: entry.c,
+    grade: byId.get(entry.i)?.grade ?? '',
+  }))
 }
