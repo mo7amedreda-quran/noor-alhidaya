@@ -8,6 +8,15 @@ export function ayahsLabel(count: number): string {
   return `${toArabicDigits(count)} آية`
 }
 
+/** «نتيجة واحدة» / «نتيجتان» / «٥ نتائج» / «٥٨ نتيجة». */
+export function resultsLabel(count: number): string {
+  if (count === 0) return 'لا نتائج'
+  if (count === 1) return 'نتيجة واحدة'
+  if (count === 2) return 'نتيجتان'
+  if (count >= 3 && count <= 10) return `${toArabicDigits(count)} نتائج`
+  return `${toArabicDigits(count)} نتيجة`
+}
+
 /** «لا عناصر بعد» / «عنصر واحد» / «٣ عناصر» / «١٢ عنصرًا». */
 export function itemsLabel(count: number): string {
   if (count === 0) return 'لا عناصر بعد'

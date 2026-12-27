@@ -1,4 +1,4 @@
-import { normalizeArabic, stemArabic } from '@/lib/arabic'
+import { normalizeArabic, wordMatches } from '@/lib/arabic'
 import { dayOfYear } from '@/lib/date'
 import type { Ayah, AyahSearchHit, MushafPage, MushafPageLayout, Surah, SurahMeta } from './types'
 
@@ -69,79 +69,74 @@ interface RawIndexEntry {
   t: string
 }
 
-let indexPromise: Promise<{ items: RawIndexEntry[]; normalized: string[]; stems: string[] }> | null = null
+let indexPromise: Promise<{ items: RawIndexEntry[]; words: string[][] }> | null = null
 
 function loadIndex() {
   if (!indexPromise) {
     indexPromise = fetchData<RawIndexEntry[]>('quran/search-index.json').then((items) => ({
       items,
-      normalized: items.map((item) => normalizeArabic(item.t)),
-      // جذور كل آية مرة واحدة عند التحميل، ليبقى البحث سريعًا
-      stems: items.map((item) => ` ${normalizeArabic(item.t).split(' ').map(stemArabic).join(' ')} `),
+      // كلمات كل آية مطبَّعة، فالمطابقة تكون على الكلمة كاملة لا على جزء منها
+      words: items.map((item) => normalizeArabic(item.t).split(' ').filter(Boolean)),
     }))
     indexPromise.catch(() => {
       indexPromise = null
     })
   }
-  return indexPromise
+  return indexPromise!
 }
 
-/** بحث في نص المصحف كله. يقبل نصًا جزئيًا ويتجاهل التشكيل وصور الألف والهمزة. */
-export async function searchAyat(query: string, limit = 20): Promise<AyahSearchHit[]> {
+export type SearchSort = 'relevance' | 'mushaf'
+
+export interface SearchOptions {
+  sort?: SearchSort
+}
+
+/**
+ * بحث في نص المصحف: يطابق **الكلمة كاملة** بعد تطبيع التشكيل وصور الهمزة والألف،
+ * ولا يطابق كلمة مدسوسة داخل كلمة أخرى («تاب» لا تطابق «فتاب»).
+ * الرسم المختلف لنفس الكلمة (الرحمن/الرحمان) يُطابق عبر هيكل الكلمة.
+ */
+export async function searchAyat(query: string, limit = 20, options: SearchOptions = {}): Promise<AyahSearchHit[]> {
   const normalizedQuery = normalizeArabic(query)
   if (normalizedQuery.length < 2) return []
   const tokens = normalizedQuery.split(' ').filter(Boolean)
-  const [{ items, normalized, stems }, surahs] = await Promise.all([loadIndex(), getSurahList()])
-  const scored: { index: number; score: number; root: boolean }[] = []
-  const stemTokens = tokens.map((token) => stemArabic(token)).filter((token) => token.length >= 3)
+  const [{ items, words }, surahs] = await Promise.all([loadIndex(), getSurahList()])
+  const scored: { index: number; score: number; exact: boolean }[] = []
 
-  for (let i = 0; i < normalized.length; i += 1) {
-    const haystack = normalized[i]
-    const stemText = stems[i]
+  for (let i = 0; i < words.length; i += 1) {
+    let score = 0
     let ok = true
-    let rootOnly = false
+    let exact = true
     for (const token of tokens) {
-      if (haystack.split(' ').some((word) => word === token || word.startsWith(token))) continue
-      const stem = stemArabic(token)
-      if (stem.length >= 3 && stemText.includes(` ${stem} `)) {
-        rootOnly = true
+      let hits = 0
+      let loose = 0
+      for (const word of words[i]) {
+        if (word === token) hits += 1
+        else if (wordMatches(word, token)) loose += 1
+      }
+      if (hits || loose) {
+        score += hits * 10 + loose * 4
+        if (!hits) exact = false
         continue
       }
       ok = false
       break
     }
-    if (!ok) continue
-
-    let score = 0
-    for (const token of tokens) {
-      let from = 0
-      let count = 0
-      while (true) {
-        const at = haystack.indexOf(token, from)
-        if (at === -1) break
-        count += 1
-        from = at + token.length
-      }
-      score += count
-      if (haystack.startsWith(token)) score += 4
-    }
-    for (const stem of stemTokens) {
-      if (stemText.includes(` ${stem} `)) score += 1
-    }
-    scored.push({ index: i, score, root: rootOnly })
+    if (ok) scored.push({ index: i, score, exact })
   }
 
-  // ترتيب المصحف: سورة ثم آية (الفهرس أصلاً بترتيب المصحف)، والدرجة للترجيح داخل النص فقط
-  scored.sort((a, b) => a.index - b.index || b.score - a.score)
+  if (options.sort === 'mushaf') scored.sort((a, b) => a.index - b.index)
+  else scored.sort((a, b) => b.score - a.score || a.index - b.index)
+
   const byNumber = new Map(surahs.map((s) => [s.number, s]))
-  return scored.slice(0, limit).map(({ index, root }) => {
+  return scored.slice(0, limit).map(({ index, exact }) => {
     const entry = items[index]
     return {
       surah: entry.s,
       surahName: byNumber.get(entry.s)?.nameClean ?? String(entry.s),
       ayah: entry.a,
       text: entry.t,
-      reason: root ? 'مطابقة بالكلمة' : 'مطابقة نصية',
+      reason: exact ? 'مطابقة الكلمة' : 'مطابقة الصيغة',
     }
   })
 }

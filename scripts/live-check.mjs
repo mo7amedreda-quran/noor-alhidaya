@@ -1,0 +1,17 @@
+import { chromium } from 'playwright'
+const B='https://mo7amedreda-quran.github.io/noor-alhidaya/'
+const b=await chromium.launch(); const c=await b.newContext({viewport:{width:390,height:844},locale:'ar-EG'})
+const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,60)))
+await p.goto(B+'#/radio',{waitUntil:'networkidle'}); await p.waitForTimeout(2500)
+await p.getByRole('button',{name:/^تشغيل /}).first().click(); await p.waitForTimeout(3500)
+const mini=await p.getByRole('region',{name:'المشغّل الصوتي'}).count()
+await p.goto(B+'#/adhkar',{waitUntil:'networkidle'}); await p.waitForTimeout(1200)
+console.log('mini after nav:', await p.getByRole('region',{name:'المشغّل الصوتي'}).count(), '| first:', mini)
+await p.goto(B+'#/quran/2',{waitUntil:'networkidle'}); await p.waitForTimeout(2500)
+console.log('bar height:', await p.evaluate(()=>Math.round([...document.querySelectorAll('.sticky')][1].getBoundingClientRect().height)))
+console.log('speed ltr:', await p.evaluate(()=>getComputedStyle(document.getElementById('speed')).direction))
+await p.goto(B+'#/',{waitUntil:'networkidle'}); await p.waitForTimeout(1200)
+await p.getByRole('button',{name:'فتح القائمة'}).click(); await p.waitForTimeout(400)
+console.log('menu top:', await p.evaluate(()=>Math.round(document.getElementById('mobile-nav').getBoundingClientRect().top)))
+console.log('errors:', errs.length)
+await b.close()

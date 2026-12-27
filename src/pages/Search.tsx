@@ -5,6 +5,8 @@ import { Container } from '@/components/layout/Container'
 import { getSurahList, searchAyat } from '@/data/quran'
 import type { AyahSearchHit } from '@/data/types'
 import { toArabicDigits } from '@/lib/arabic'
+import { resultsLabel } from '@/lib/plural'
+import type { SearchSort } from '@/data/quran'
 import { highlightMatches, rootLabel } from '@/lib/highlight'
 import { stripStandaloneMarks } from '@/lib/quran-text'
 
@@ -27,8 +29,19 @@ export default function Search() {
   const [hits, setHits] = useState<AyahSearchHit[] | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [surahFilter, setSurahFilter] = useState('')
+  const [sort, setSort] = useState<SearchSort>('mushaf')
   const [counts, setCounts] = useState<Record<string, number>>({})
-  const [visible, setVisible] = useState(20)
+  // عدد المعروض محفوظ للجلسة، فالبقاء والرجوع من نتيجة لا يعيده إلى ٢٠
+  const VIEW_KEY = 'noor:search-view'
+  const [visible, setVisible] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(VIEW_KEY)
+      const parsed = raw ? (JSON.parse(raw) as { q: string; visible: number }) : null
+      return parsed && parsed.visible > 0 ? parsed.visible : 20
+    } catch {
+      return 20
+    }
+  })
   const { data: surahs } = useAsyncDataSafe()
   const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -40,8 +53,18 @@ export default function Search() {
     }
     let alive = true
     setStatus('loading')
-    setVisible(20)
-    searchAyat(trimmed, 5000)
+    // بحث جديد = فلتر سورة جديد؛ ما نرثش فلتر بحث قديم بصمت
+    setSurahFilter('')
+    const stored = (() => {
+      try {
+        const raw = sessionStorage.getItem('noor:search-view')
+        return raw ? (JSON.parse(raw) as { q: string; visible: number }) : null
+      } catch {
+        return null
+      }
+    })()
+    setVisible(stored && stored.q === trimmed ? Math.max(20, stored.visible) : 20)
+    searchAyat(trimmed, 5000, { sort })
       .then((results) => {
         if (!alive) return
         setHits(results)
@@ -51,7 +74,8 @@ export default function Search() {
     return () => {
       alive = false
     }
-  }, [query])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, sort])
 
   // عدّ النتائج لكل كلمة مقترحة (يُحسب مرة واحدة)
   useEffect(() => {
@@ -65,6 +89,16 @@ export default function Search() {
       alive = false
     }
   }, [])
+
+  // نحفظ عدد المعروض مع نص البحث، فيرجعه زر الرجوع كما كان
+  useEffect(() => {
+    if (!query.trim()) return
+    try {
+      sessionStorage.setItem('noor:search-view', JSON.stringify({ q: query.trim(), visible }))
+    } catch {
+      /* ignore */
+    }
+  }, [query, visible])
 
   const filtered = useMemo(() => {
     if (!hits) return null
@@ -182,10 +216,23 @@ export default function Search() {
         {filtered ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" aria-live="polite" className="text-sm text-foreground/85">
-              {filtered.length
-                ? `${toArabicDigits(filtered.length)} نتيجة`
-                : 'لا نتائج للبحث'}
+              {resultsLabel(filtered.length)}
             </p>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              الترتيب
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SearchSort)}
+                className="focus-quiet rounded-md border border-input bg-transparent px-2 py-1 text-xs text-foreground"
+              >
+                <option value="mushaf" className="bg-card">
+                  ترتيب المصحف
+                </option>
+                <option value="relevance" className="bg-card">
+                  الأكثر تكرارًا للكلمة
+                </option>
+              </select>
+            </label>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               السورة
               <select
