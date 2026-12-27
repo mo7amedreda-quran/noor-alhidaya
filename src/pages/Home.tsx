@@ -31,7 +31,7 @@ export default function Home() {
             <div className="mt-10 border-t border-[color:var(--he-line)] pt-8">
               <HeartState />
             </div>
-            <div className="mt-10 border-t border-[color:var(--he-line)] pt-8">
+            <div className="mt-6 border-t border-[color:var(--he-line)] pt-6">
               <SectionsIndex />
             </div>
           </div>

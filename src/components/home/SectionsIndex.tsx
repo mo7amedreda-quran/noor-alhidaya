@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getAdhkar } from '@/data/adhkar'
-import { getHadith } from '@/data/hadith'
 import { getAyahOfDay, getSurahList } from '@/data/quran'
 import { getTafsirForAyah } from '@/data/tafsir'
 import { RADIO_STATIONS } from '@/data/radio'
+import { HADITH_CATEGORIES, HADITH_TOTAL, RADIO_OTHER, RADIO_QURAN } from '@/data/counts'
 import { RECITERS } from '@/data/reciters'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { toArabicDigits } from '@/lib/arabic'
@@ -55,7 +55,6 @@ function Dot() {
 export function SectionsIndex() {
   const surahs = useAsyncData(() => getSurahList(), [])
   const adhkar = useAsyncData(() => getAdhkar(), [])
-  const hadith = useAsyncData(() => getHadith(), [])
   const tafsir = useAsyncData(async () => {
     const today = await getAyahOfDay()
     if (!today) return null
@@ -152,7 +151,7 @@ export function SectionsIndex() {
         <SectionCard
           index={4}
           title="إذاعة القرآن"
-          desc={`${toArabicDigits(RADIO_STATIONS.length)} محطة بث مباشر قرآن وتلاوة`}
+          desc={`${toArabicDigits(RADIO_QURAN)} محطة قرآن · ${toArabicDigits(RADIO_OTHER)} صوتية أخرى`}
           to="/radio"
           linkLabel="الإذاعة"
           preview={
@@ -172,13 +171,13 @@ export function SectionsIndex() {
         <SectionCard
           index={5}
           title="الأحاديث"
-          desc={`${toArabicDigits(hadith.data?.categories.reduce((sum, item) => sum + item.items.length, 0) ?? 0)} حديثًا في ${toArabicDigits(hadith.data?.categories.length ?? 0)} بابًا`}
+          desc={`${toArabicDigits(HADITH_TOTAL)} حديثًا في ${toArabicDigits(HADITH_CATEGORIES)} بابًا`}
           to="/hadith"
           linkLabel="الأحاديث"
           preview={
             <p>
-              <span className="text-foreground/90">{toArabicDigits(hadith.data?.categories.reduce((sum, item) => sum + item.items.length, 0) ?? 0)}</span>{' '}
-              حديثًا في {toArabicDigits(hadith.data?.categories.length ?? 0)} أبواب
+              <span className="text-foreground/90">{toArabicDigits(HADITH_TOTAL)}</span>{' '}
+              حديثًا في {toArabicDigits(HADITH_CATEGORIES)} بابًا
             </p>
           }
         />
