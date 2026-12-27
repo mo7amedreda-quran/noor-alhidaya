@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Bookmark, BookmarkCheck, Check } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Progress } from '@/components/ui/progress'
@@ -13,8 +13,11 @@ import { useStoredValue } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 
 export default function Tafsir() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const surahNumber = Math.min(114, Math.max(1, Number(searchParams.get('surah')) || 1))
+  const { surah: surahParam } = useParams()
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  // اللينك المباشر /tafsir/18 يقرأ رقم السورة من المسار، والروابط القديمة ?surah=18 لسه تعمل
+  const surahNumber = Math.min(114, Math.max(1, Number(surahParam ?? searchParams.get('surah')) || 1))
   const [done, setDone] = useStoredValue<number[]>('noor:tafsir-done', [])
   const [reflection, setReflection] = useStoredValue<Record<string, string>>('noor:tafsir-notes', {})
   const [openNote, setOpenNote] = useState<number | null>(null)
@@ -50,7 +53,7 @@ export default function Tafsir() {
         <select
           id="surah-select"
           value={surahNumber}
-          onChange={(event) => setSearchParams({ surah: event.target.value })}
+          onChange={(event) => navigate(`/tafsir/${event.target.value}`)}
           className="focus-quiet rounded-md border border-input bg-transparent px-3 py-2 text-sm"
         >
           {(list ?? []).map((item) => (

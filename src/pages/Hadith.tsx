@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Bookmark, BookmarkCheck, ChevronDown, Copy, Search, Share2, X } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Container } from '@/components/layout/Container'
 import {
   getHadithChunk,
@@ -34,10 +35,14 @@ const GRADE_FILTERS = [
 export default function Hadith() {
   const { data: index, loading, error } = useAsyncData(() => getHadithIndex(), [])
   const { data: searchIndex } = useAsyncData(() => getHadithSearchIndex(), [])
-  const [active, setActive] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  // ?category=ID يفتح الباب المطلوب مباشرة (روابط من صفحة السيرة وغيرها)
+  const [active, setActive] = useState<string | null>(() => searchParams.get('category'))
   const [query, setQuery] = useState('')
   const [items, setItems] = useState<HadithItem[]>([])
   const [itemsLoading, setItemsLoading] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [visible, setVisible] = useState(VISIBLE_LIMIT)
   const [grade, setGrade] = useState<'all' | 'sahih' | 'hasan' | 'daif'>('all')
   const [open, setOpen] = useState<string | null>(null)
@@ -78,20 +83,32 @@ export default function Hadith() {
     }
     let alive = true
     setItemsLoading(true)
+    setLoadFailed(false)
     setVisible(VISIBLE_LIMIT)
     const files = [...new Set(category.ids.map((id) => chunkOf.get(id)).filter(Boolean))] as string[]
-    Promise.all(files.map((file) => getHadithChunk(file)))
-      .then((chunks) => {
+    Promise.allSettled(files.map((file) => getHadithChunk(file)))
+      .then((results) => {
         if (!alive) return
         const wanted = new Set(category.ids)
-        setItems(chunks.flat().filter((item) => wanted.has(item.id)))
+        const loaded = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+        const items_ = loaded.filter((item) => wanted.has(item.id))
+        setItems(items_)
         setItemsLoading(false)
+        // لو كل الحزم فشلت: رسالة واضحة بدل عمود فاضي
+        setLoadFailed(
+          results.length > 0 &&
+            (results.every((result) => result.status === 'rejected') || (loaded.length > 0 && items_.length === 0)),
+        )
       })
-      .catch(() => alive && setItemsLoading(false))
+      .catch(() => {
+        if (!alive) return
+        setItemsLoading(false)
+        setLoadFailed(true)
+      })
     return () => {
       alive = false
     }
-  }, [category, chunkOf])
+  }, [category, chunkOf, reloadKey])
 
   // البحث في الفهرس الخفيف ثم تحميل الحِزم المطابقة
   const searchResults = useMemo(() => {
@@ -262,6 +279,18 @@ export default function Hadith() {
         </p>
       ) : null}
 
+      {loadFailed && !itemsLoading ? (
+        <p className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          تعذّر تحميل أحاديث هذا الباب.
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="focus-quiet min-h-11 rounded-md border border-input px-3 text-[13px] text-foreground"
+          >
+            إعادة المحاولة
+          </button>
+        </p>
+      ) : null}
       {!active && !searchResults && !loading ? (
         <p className="mt-8 text-sm text-muted-foreground">اختر بابًا من الأعلى أو ابحث في نص الأحاديث.</p>
       ) : null}

@@ -68,7 +68,14 @@ export function getHadithIndex(): Promise<HadithIndex> {
 export function getHadithChunk(file: string): Promise<HadithItem[]> {
   const cached = chunkCache.get(file)
   if (cached) return cached
-  const request = fetchData<HadithItem[]>(`hadith/chunks/${file}`)
+  const load = (attempt: number): Promise<HadithItem[]> =>
+    fetchData<HadithItem[]>(`hadith/chunks/${file}`).catch((error) => {
+      // محاولة ثانية قبل الاستسلام: طلب واحد فاشل ما يفرّغش الباب كله
+      if (attempt < 2) return load(attempt + 1)
+      chunkCache.delete(file)
+      throw error
+    })
+  const request = load(1)
   chunkCache.set(file, request)
   request.catch(() => chunkCache.delete(file))
   return request
