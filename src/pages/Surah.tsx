@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, Copy, Download, Eye, EyeOff, Image as ImageIcon, Loader2, MoreHorizontal, Pause, Play, Square } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
+import NotFound from './NotFound'
 import { Button } from '@/components/ui/button'
 import { MemorizationText } from '@/components/shared/MemorizationText'
 import { AYAH_SCALE, ReaderSettings, type AyahScale } from '@/components/quran/ReaderSettings'
@@ -26,7 +27,10 @@ export default function Surah() {
   const params = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const surahNumber = Math.min(114, Math.max(1, Number(params.surah) || 1))
+  const rawSurah = params.surah ?? ''
+  const parsedSurah = Number(rawSurah)
+  const validSurah = /^\d+$/.test(rawSurah) && parsedSurah >= 1 && parsedSurah <= 114
+  const surahNumber = validSurah ? parsedSurah : 1
   const startAyah = Number(searchParams.get('ayah')) || 0
 
   const { data: surah, loading, error } = useAsyncData(() => getSurah(surahNumber), [surahNumber])
@@ -84,6 +88,7 @@ export default function Surah() {
               n,
               window.setTimeout(() => {
                 addAyahRead(surahNumber, n)
+                setLastRead(surahNumber, n)
                 dwell.current.delete(n)
               }, 5000),
             )
@@ -227,6 +232,8 @@ export default function Surah() {
 
   const isFavorite = (ayahNumber: number) =>
     favorites.some((item) => item.type === 'ayah' && item.id === `${surahNumber}:${ayahNumber}`)
+
+  if (!validSurah) return <NotFound />
 
   if (loading) {
     return (

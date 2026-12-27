@@ -64,7 +64,9 @@ export default function Favorites() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => remove(item.type, item.id)}
+                  onClick={() => {
+                    if (window.confirm('إزالة هذا العنصر من المفضلة؟')) remove(item.type, item.id)
+                  }}
                   aria-label="إزالة من المفضلة"
                   className="focus-quiet inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
                 >

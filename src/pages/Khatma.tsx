@@ -12,6 +12,8 @@ export default function Khatma() {
     useKhatma()
   const [unit, setUnit] = useState<KhatmaUnit>('juz')
   const [perDay, setPerDay] = useState(1)
+  const [perDayError, setPerDayError] = useState<string | null>(null)
+  const unitLabel = KHATMA_UNITS.find((item) => item.id === unit)?.label ?? ''
   const [confirmReset, setConfirmReset] = useState(false)
   const [note, setNote] = useState<string | null>(null)
 
@@ -37,7 +39,13 @@ export default function Khatma() {
             <select
               id="unit"
               value={unit}
-              onChange={(event) => setUnit(event.target.value as KhatmaUnit)}
+              onChange={(event) => {
+                const next = event.target.value as KhatmaUnit
+                setUnit(next)
+                // تبديل الوحدة لا يترك رقمًا أكبر من سقفها
+                setPerDay((current) => Math.min(current, unitTotal(next)))
+                setPerDayError(null)
+              }}
               className="focus-quiet mt-2 w-full rounded-lg border border-input bg-card/40 px-3 py-2.5 text-sm"
             >
               {KHATMA_UNITS.map((item) => (
@@ -59,7 +67,19 @@ export default function Khatma() {
               value={toArabicDigits(perDay)}
               onChange={(event) => {
                 const digits = fromArabicDigits(event.target.value).replace(/[^0-9]/g, '')
-                setPerDay(Number(digits) || 1)
+                const parsed = Number(digits)
+                // رقم صحيح فقط داخل حدود الوحدة؛ غير ذلك يبقى الحقل كما هو ونوضّح السبب
+                if (!Number.isFinite(parsed) || digits === '') {
+                  setPerDayError('اكتب عددًا صحيحًا.')
+                  return
+                }
+                const rounded = Math.floor(parsed)
+                if (rounded < 1 || rounded > unitTotal(unit)) {
+                  setPerDayError(`المقدار من ١ إلى ${toArabicDigits(unitTotal(unit))} ${unitLabel}.`)
+                  return
+                }
+                setPerDayError(null)
+                setPerDay(rounded)
               }}
               aria-describedby="khatma-help khatma-preview"
               className="focus-quiet mt-2 w-full rounded-lg border border-input bg-card/40 px-3 py-2.5 text-sm tabular-nums"
@@ -68,6 +88,9 @@ export default function Khatma() {
               من ١ إلى {toArabicDigits(unitTotal(unit))} {KHATMA_UNITS.find((item) => item.id === unit)?.label} في اليوم.
             </p>
           </div>
+          {perDayError ? (
+            <p role="alert" className="text-[13px] text-destructive">{perDayError}</p>
+          ) : null}
           <p id="khatma-preview" role="status" aria-live="polite" className="text-[13px] text-foreground/85">
             {(() => {
               const per = Math.max(1, Math.floor(perDay) || 1)
@@ -128,7 +151,8 @@ export default function Khatma() {
                 <button
                   type="button"
                   onClick={() => {
-                    reset()
+                    // تأكيد فقط لو فيه تقدّم فعلي؛ خطة جديدة تُلغى بلا سؤال
+                    if (!plan || plan.done === 0 || window.confirm('إلغاء خطة الختمة كلها؟ لا يمكن التراجع.')) reset()
                     setConfirmReset(false)
                     setNote(null)
                   }}

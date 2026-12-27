@@ -77,8 +77,9 @@ export function useKhatma() {
   const progress = plan && total ? (plan.done / total) * 100 : 0
   const finishDate = plan
     ? (() => {
+        // آخر يوم = اليوم + (الأيام المتبقية − ١)، مثل معاينة البدء بالحرف
         const date = new Date()
-        date.setDate(date.getDate() + remainingDays)
+        date.setDate(date.getDate() + Math.max(0, remainingDays - 1))
         return date
       })()
     : null
