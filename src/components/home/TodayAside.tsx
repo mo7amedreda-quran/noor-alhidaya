@@ -22,9 +22,9 @@ export function TodayAside() {
           <p role="status" aria-live="polite" className="mt-3 text-xs text-muted-foreground">جارٍ التحميل…</p>
         ) : dhikr.data ? (
           <>
-            <p className="mt-2 line-clamp-3 text-[15px] leading-8 text-foreground/90">{dhikr.data.item.text}</p>
+            <p className="mt-2 text-[15px] leading-8 text-foreground/90">{dhikr.data.item.text}</p>
             {dhikr.data.item.reference ? (
-              <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-muted-foreground">
+              <p className="mt-2 text-[11px] leading-6 text-muted-foreground">
                 {localizeDigits(dhikr.data.item.reference)}
               </p>
             ) : null}
