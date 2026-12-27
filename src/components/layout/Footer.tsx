@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { toArabicDigits } from '@/lib/arabic'
 import { Container } from './Container'
 import { Logo } from './Logo'
 import { ALL_ROUTES } from '@/routes'
@@ -48,7 +49,7 @@ export function Footer() {
       </Container>
 
       <Container className="flex flex-col gap-2 border-t border-border/60 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span>© {year} نور الهداية</span>
+        <span>© {toArabicDigits(year)} نور الهداية</span>
       </Container>
     </footer>
   )

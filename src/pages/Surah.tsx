@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, Copy, Download, Eye, EyeOff, Image as ImageIcon, Loader2, MoreHorizontal, Pause, Play, Square } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
@@ -15,7 +15,8 @@ import { useAsyncData } from '@/hooks/useAsyncData'
 import { toArabicDigits } from '@/lib/arabic'
 import { applySurahMeta } from '@/lib/meta'
 import { ayahsLabel } from '@/lib/plural'
-import { stripStandaloneMarks } from '@/lib/quran-text'
+import { hideEditorialMarks, stripStandaloneMarks } from '@/lib/quran-text'
+import { highlightMatches } from '@/lib/highlight'
 import { shareAyahImage } from '@/lib/share-image'
 import { setLastRead, toggleFavorite, useFavorites, useStoredValue } from '@/lib/storage'
 import { addAyahRead } from '@/lib/wird'
@@ -24,6 +25,7 @@ import { cn } from '@/lib/utils'
 export default function Surah() {
   const params = useParams()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const surahNumber = Math.min(114, Math.max(1, Number(params.surah) || 1))
   const startAyah = Number(searchParams.get('ayah')) || 0
 
@@ -66,17 +68,26 @@ export default function Surah() {
 
   const previous = surahNumber > 1 ? surahNumber - 1 : null
   const next = surahNumber < 114 ? surahNumber + 1 : null
+  const dwell = useRef(new Map<number, number>())
 
   // حفظ آخر موضع + تسجيل الوِرد عند ظهور الآية
   useEffect(() => {
     if (!ayahs.length) return
-    setLastRead(surahNumber, startAyah || 1)
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
           const n = Number((entry.target as HTMLElement).dataset.ayah)
-          if (n) addAyahRead(surahNumber, n)
+          // لا يُحتسب وِردًا إلا بعد بقاء الآية ظاهرة ٥ ثوانٍ (قراءة فعلية)
+          if (n && !dwell.current.has(n)) {
+            dwell.current.set(
+              n,
+              window.setTimeout(() => {
+                addAyahRead(surahNumber, n)
+                dwell.current.delete(n)
+              }, 5000),
+            )
+          }
         }
       },
       { threshold: 0.6 },
@@ -378,6 +389,17 @@ export default function Surah() {
             <p className="ayah-text mt-10 text-center text-foreground/90">{basmala}</p>
           ) : null}
 
+          {searchParams.get('q') ? (
+            <div className="pb-4">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="focus-quiet inline-flex min-h-11 items-center gap-1.5 text-[12px] text-primary underline underline-offset-4"
+              >
+                ← رجوع إلى نتائج البحث
+              </button>
+            </div>
+          ) : null}
           {ayahs.map((ayah) => {
             const active = current === ayah.global
             const favorite = isFavorite(ayah.n)
@@ -396,7 +418,22 @@ export default function Surah() {
                   <MemorizationText text={stripStandaloneMarks(ayah.text)} className="text-foreground" enabled />
                 ) : (
                   <p className="ayah-text text-start text-foreground" style={{ fontSize: `calc(clamp(1.8rem, 1.15rem + 2.3vw, 3.35rem) * ${AYAH_SCALE[scale]})` }}>
-                    {stripStandaloneMarks(ayah.text)}{' '}
+                    {(() => {
+                      const clean = stripStandaloneMarks(ayah.text)
+                      const q = searchParams.get('q')
+                      if (!q) return clean
+                      const parts = highlightMatches(clean, q)
+                      if (!parts.some((part) => part.match)) return clean
+                      return parts.map((part, index) =>
+                        part.match ? (
+                          <mark key={index} className="rounded bg-primary-soft px-0.5 text-primary">
+                            {part.text}
+                          </mark>
+                        ) : (
+                          <span key={index}>{part.text}</span>
+                        ),
+                      )
+                    })()}{' '}
                     <span className="mx-1 inline-flex size-9 translate-y-1 items-center justify-center rounded-full border border-gold/60 bg-background/60 align-middle font-sans text-[14px] text-foreground">
                       {toArabicDigits(ayah.n)}
                     </span>
@@ -544,7 +581,7 @@ export default function Surah() {
                     {tafsirLoading ? (
                       <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">جارٍ التحميل…</p>
                     ) : (
-                      <p className="mt-2 text-[15px] leading-8 text-foreground/85 text-pretty">{tafsirText}</p>
+                      <p className="mt-2 text-[15px] leading-8 text-foreground/85 text-pretty">{hideEditorialMarks(tafsirText ?? '')}</p>
                     )}
                   </div>
                 ) : null}

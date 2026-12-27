@@ -4,6 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { getAdhkar } from '@/data/adhkar'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, toArabicDigits } from '@/lib/arabic'
+import { tidyReference } from '@/lib/quran-text'
 import { toggleFavorite, useFavorites } from '@/lib/storage'
 import { useAdhkarProgress } from '@/lib/adhkar-progress'
 import { requestNotificationPermission, useReminderSettings } from '@/lib/reminders'
@@ -94,7 +95,7 @@ export default function Adhkar() {
               </button>
 
               {item.reference ? (
-                <p className="mt-2 max-w-[62ch] text-[11px] leading-6 text-muted-foreground">{localizeDigits(item.reference)}</p>
+                <p className="mt-2 max-w-[62ch] text-[11px] leading-6 text-muted-foreground">{localizeDigits(tidyReference(item.reference))}</p>
               ) : null}
 
               <div className="mt-4 h-px w-full max-w-[62ch] bg-border" aria-hidden>

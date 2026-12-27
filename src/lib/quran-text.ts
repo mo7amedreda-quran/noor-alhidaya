@@ -24,3 +24,26 @@ export function stripStandaloneMarks(text: string): string {
   }
   return removed ? kept.join(' ') : text
 }
+
+
+/**
+ * علامات التحقيق في بعض التفاسير المحقّقة (¬ … ¥) تخفي في العرض فقط.
+ * النص المخزَّن لا يُعدَّل إطلاقًا؛ هذه دالة عرض.
+ */
+export function hideEditorialMarks(text: string): string {
+  return text
+    .replace(/¬[^¥]*¥/g, ' ')
+    .replace(/\s*¥\s*/g, ' ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+}
+
+
+/** تنسيق عرض لسطور المراجع: إزالة المسافة قبل علامة الترقيم وبعدها بشكل صحيح. */
+export function tidyReference(text: string): string {
+  return text
+    .replace(/\s+([،.:؛])/g, '$1')
+    .replace(/([،.:؛])(?=[^\s])/g, '$1 ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}

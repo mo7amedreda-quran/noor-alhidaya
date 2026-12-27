@@ -8,7 +8,7 @@ import { getTafsir } from '@/data/tafsir'
 import { MUYASSAR_CREDIT } from '@/data/sources'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, toArabicDigits } from '@/lib/arabic'
-import { stripStandaloneMarks } from '@/lib/quran-text'
+import { hideEditorialMarks, stripStandaloneMarks } from '@/lib/quran-text'
 import { useStoredValue } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 
@@ -90,7 +90,7 @@ export default function Tafsir() {
                     {toArabicDigits(ayah.n)}
                   </span>
                 </div>
-                <p className="mt-3 max-w-[62ch] text-[15px] leading-8 text-foreground/80 text-pretty">{text}</p>
+                <p className="mt-3 max-w-[62ch] text-[15px] leading-8 text-foreground/80 text-pretty">{hideEditorialMarks(text)}</p>
                 {footnotes ? (
                   <p className="mt-2 border-s-2 border-gold/40 ps-3 text-[12px] leading-6 text-muted-foreground">
                     {localizeDigits(footnotes)}

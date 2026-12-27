@@ -212,7 +212,7 @@ export default function Search() {
               const displayText = stripStandaloneMarks(hit.text)
               return (
               <li key={`${hit.surah}-${hit.ayah}`} className="border-b border-border/60 py-5">
-                <Link to={`/quran/${hit.surah}?ayah=${hit.ayah}`} className="focus-quiet block">
+                <Link to={`/quran/${hit.surah}?ayah=${hit.ayah}&q=${encodeURIComponent(query.trim())}`} className="focus-quiet block">
                   <p className="ayah-text-sm line-clamp-3 text-foreground">
                     {highlightMatches(displayText, query).findIndex((part) => part.match) > 0 ? '… ' : ''}
                     {highlightMatches(displayText, query).map((part, index) =>

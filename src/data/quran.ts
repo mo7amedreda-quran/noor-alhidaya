@@ -101,7 +101,7 @@ export async function searchAyat(query: string, limit = 20): Promise<AyahSearchH
     let ok = true
     let rootOnly = false
     for (const token of tokens) {
-      if (haystack.includes(token)) continue
+      if (haystack.split(' ').some((word) => word === token || word.startsWith(token))) continue
       const stem = stemArabic(token)
       if (stem.length >= 3 && stemText.includes(` ${stem} `)) {
         rootOnly = true
@@ -131,7 +131,8 @@ export async function searchAyat(query: string, limit = 20): Promise<AyahSearchH
     scored.push({ index: i, score, root: rootOnly })
   }
 
-  scored.sort((a, b) => b.score - a.score || a.index - b.index)
+  // ترتيب المصحف: سورة ثم آية (الفهرس أصلاً بترتيب المصحف)، والدرجة للترجيح داخل النص فقط
+  scored.sort((a, b) => a.index - b.index || b.score - a.score)
   const byNumber = new Map(surahs.map((s) => [s.number, s]))
   return scored.slice(0, limit).map(({ index, root }) => {
     const entry = items[index]

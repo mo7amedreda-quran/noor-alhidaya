@@ -195,12 +195,11 @@
 
 @layer components {
   /* أهداف اللمس: لا زر أو قائمة أصغر من ٤٤px على الأجهزة اللمسية */
-  @media (pointer: coarse) {
-    button,
-    select,
-    [role='button'] {
-      min-height: 2.75rem;
-    }
+  /* أهداف اللمس ٤٤px على كل الأجهزة، لا على اللمسية فقط */
+  button,
+  select,
+  [role='button'] {
+    min-height: 2.75rem;
   }
 }
 
