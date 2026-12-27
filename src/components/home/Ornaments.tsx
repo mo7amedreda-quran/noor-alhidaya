@@ -32,16 +32,13 @@ export function StarBadge({ value, label }: { value: string; label?: string }) {
   )
 }
 
-/** قوس مواقيت: نصف قوس رفيع وعلامة على الصلاة الجاية. */
-export function PrayerArc({ index }: { index: number }) {
-  const angle = Math.PI - (index + 1) * ((Math.PI - 0.0) / 6)
-  const cx = 50 + 46 * Math.cos(angle)
-  const cy = 26 - 22 * Math.sin(angle)
+/** مؤشر الصلوات الخمس: خمس نقط على سطر واحد، المليانة هي الصلاة الجاية. */
+export function PrayerDots({ index }: { index: number }) {
   return (
-    <svg className="he-prayer-arc" viewBox="0 0 100 28" aria-hidden="true" focusable="false">
-      <path d="M4 26 A46 22 0 0 1 96 26" fill="none" stroke="currentColor" strokeWidth="0.7" />
-      <circle cx={cx} cy={cy} r="1.7" fill="currentColor" />
-      <circle cx={cx} cy={cy} r="3.4" fill="none" stroke="currentColor" strokeWidth="0.5" opacity="0.55" />
-    </svg>
+    <span className="he-prayer-dots" role="img" aria-label={`الصلاة القادمة هي رقم ${index + 1} من 5`}>
+      {[0, 1, 2, 3, 4].map((position) => (
+        <span key={position} className={position === index ? 'is-next' : undefined} />
+      ))}
+    </span>
   )
 }

@@ -18,8 +18,8 @@
 .he-star8 {
   display: inline-grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 2.4rem;
+  height: 2.4rem;
   color: var(--he-olive);
 }
 .he-star8 svg {
@@ -30,7 +30,7 @@
 }
 .he-star8 span {
   position: relative;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   line-height: 1;
   color: var(--he-ink);
@@ -39,16 +39,27 @@
 /* ٣) فاصل مقوّس بين الأقسام */
 .he-cusped {
   display: block;
-  width: 100%;
+  width: 140px;
+  margin-inline: auto;
   height: 10px;
   color: color-mix(in srgb, var(--he-olive) 42%, transparent);
 }
 
-/* ٤) قوس الصلاة الجاية */
-.he-prayer-arc {
-  display: block;
-  width: 100%;
-  max-width: 15rem;
-  height: 2.1rem;
-  color: color-mix(in srgb, var(--he-olive) 55%, transparent);
+/* ٤) مؤشر الصلوات الخمس: ٥ نقط، المليانة هي الجاية — ارتفاعه ٦ بكسل ولا يمسّ النص */
+.he-prayer-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 6px;
+  margin-top: 6px;
+}
+.he-prayer-dots > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--he-olive) 55%, transparent);
+}
+.he-prayer-dots > span.is-next {
+  background: var(--he-olive);
+  border-color: var(--he-olive);
 }
