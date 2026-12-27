@@ -31,13 +31,28 @@ export function stripStandaloneMarks(text: string): string {
  * النص المخزَّن لا يُعدَّل إطلاقًا؛ هذه دالة عرض.
  */
 export function hideEditorialMarks(text: string): string {
-  return text
-    .replace(/¬[^¥]*¥/g, ' ')
-    .replace(/\s*¥\s*/g, ' ')
-    .replace(/[ \t]{2,}/g, ' ')
-    .trim()
+  return (
+    text
+      // ملاحظات التحقيق بين العلامتين ¬ … ¥
+      .replace(/¬[^¥]*¥/g, ' ')
+      // ملاحظة لم تُغلق في المصدر: تُحذف لآخر السطر
+      .replace(/¬[^\n]*/g, ' ')
+      // رموز النسخ المفردة: (ك) (ن) (ز) (هـ)…
+      .replace(/\(([كجزلعيهدتسصقم]|هـ|هـ\.)\)/g, ' ')
+      // عبارات إسناد النسخ التي بقت بلا معنى بعد حذف الرموز
+      .replace(/\[?\s*(?:و?قال|و)?\s*(?:ساقط|سقط)[^\].]*[\].]?/g, ' ')
+      .replace(/\b(?:ساقط|سقط)\s+من\s*[.:؛]?/g, ' ')
+      .replace(/\bكذا\s+في\s+سائر\s+"?الأصول"?/g, ' ')
+      .replace(/\bوقع\s+في\s*[.:؛]?/g, ' ')
+      .replace(/\bفي\s*:\s*/g, ' ')
+      // أقواس فاضية ومسافات زائدة قبل الترقيم
+      .replace(/\(\s*\)|\[\s*\]/g, ' ')
+      .replace(/\s+([،.:؛!؟])/g, '$1')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  )
 }
-
 
 /** تنسيق عرض لسطور المراجع: إزالة المسافة قبل علامة الترقيم وبعدها بشكل صحيح. */
 export function tidyReference(text: string): string {

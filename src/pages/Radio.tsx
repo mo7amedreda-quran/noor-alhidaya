@@ -19,14 +19,21 @@ export default function Radio() {
   const { data, loading, error: loadError } = useAsyncData(() => getRadioStations(), [])
   const stations = data ?? []
   const [query, setQuery] = useState('')
+  // المحطات نوعان: القرآن والتلاوات، وصوتيات أخرى (فتاوى/تراجم/أذكار) — ما نخلطهمش تحت اسم واحد
+  const [kind, setKind] = useState<'quran' | 'other'>('quran')
   const player = usePlayer()
   const searchRef = useRef<HTMLInputElement | null>(null)
 
+  const byKind = useMemo(
+    () => stations.filter((item) => (kind === 'quran' ? item.kind !== 'other' : item.kind === 'other')),
+    [stations, kind],
+  )
+
   const filtered = useMemo(() => {
     const q = normalizeArabic(query)
-    if (!q) return stations
-    return stations.filter((item) => normalizeArabic(item.name).includes(q))
-  }, [stations, query])
+    if (!q) return byKind
+    return byKind.filter((item) => normalizeArabic(item.name).includes(q))
+  }, [byKind, query])
 
   const activeId = stations.find((item) => item.url === player.track?.url)?.id ?? null
   const station = stations.find((item) => item.id === activeId) ?? null
@@ -59,16 +66,41 @@ export default function Radio() {
   return (
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
-        <p className="eyebrow">إذاعة القرآن</p>
+        <p className="eyebrow">الإذاعة والصوتيات</p>
         <h1 className="mt-4 page-title">بث مباشر</h1>
         <p className="mt-3 text-[13px] text-muted-foreground">
-          {loading ? 'جارٍ تحميل المحطات…' : `${toArabicDigits(stations.length)} محطة من mp3quran.net`}
+          {loading
+            ? 'جارٍ تحميل المحطات…'
+            : `${toArabicDigits(stations.filter((item) => item.kind !== 'other').length)} محطة قرآن وتلاوة · ${toArabicDigits(
+                stations.filter((item) => item.kind === 'other').length,
+              )} صوتيات أخرى — من mp3quran.net`}
         </p>
       </header>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
         <div className="min-w-0">
           <h2 className="sr-only">المحطات</h2>
+          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="نوع المحطة">
+            {([
+              { id: 'quran', label: 'القرآن والتلاوات' },
+              { id: 'other', label: 'صوتيات أخرى' },
+            ] as const).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setKind(option.id)}
+                aria-pressed={kind === option.id}
+                className={cn(
+                  'focus-quiet inline-flex min-h-10 items-center rounded-full border px-3.5 text-[12px] transition-colors',
+                  kind === option.id
+                    ? 'border-gold/60 bg-gold-soft/40 text-foreground'
+                    : 'border-border text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <div className="flex items-center gap-3 border-b border-gold/25 pb-2 focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <input

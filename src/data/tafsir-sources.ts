@@ -1,9 +1,10 @@
 import { getTafsir, getTafsirBook } from './tafsir'
 
 /**
- * مصادر التفسير. المحلي (الميسر) يعمل دون اتصال، والبعيدة من مستودع
- * spa5k/tafsir_api برخصة MIT عبر jsDelivr (بلا مفاتيح).
- * الرخصة: https://github.com/spa5k/tafsir_api/blob/main/LICENSE
+ * مصادر التفسير:
+ * - الميسر: ملفات محلية تعمل دون اتصال (مجمع الملك فهد عبر QuranEnc).
+ * - ابن كثير: ملفات محلية من قاعدة بيانات مركز تفسير (CC BY 4.0).
+ * - السعدي: يُجلب من واجهة QuranEnc وقت العرض (بلا مفاتيح).
  */
 export interface TafsirSource {
   id: string

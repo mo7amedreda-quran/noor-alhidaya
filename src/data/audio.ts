@@ -17,6 +17,8 @@ export interface RadioStationFull {
   id: string
   name: string
   url: string
+  /** 'quran' للقرآن والتلاوات، 'other' للفتاوى والتراجم والأذكار — من تنظيف البيانات */
+  kind?: 'quran' | 'other'
 }
 
 let recitersPromise: Promise<ReciterEdition[]> | null = null

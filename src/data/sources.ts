@@ -52,7 +52,7 @@ export const ATTRIBUTIONS: {
 }[] = [
   {
     name: 'المصحف',
-    source: 'النص العثماني quran-uthmani',
+    source: 'نص المصحف بالرسم العثماني',
     publisher: 'مشروع تنزيل Tanzil.net، عبر alquran.cloud',
     version: 'نص عثماني كامل (١١٤ سورة / ٦٢٣٦ آية)',
     license: 'رخصة المشاع الإبداعي CC BY 3.0 مع نسبة المصدر',
@@ -75,7 +75,7 @@ export const ATTRIBUTIONS: {
     name: 'تفسير السعدي',
     source: 'تفسير السعدي (تيسير الكريم الرحمن)',
     publisher: 'عبد الرحمن بن ناصر السعدي، عبر QuranEnc.com',
-    version: 'arabic_saadi',
+    version: 'يُجلب من واجهة QuranEnc وقت العرض، ورقم إصداره ما ينشره المصدر',
     license:
       'شروط إعادة النشر لدى QuranEnc.com: النشر دون تعديل، مع ذكر الناشر والمصدر ورقم الإصدار',
     credit: 'تفسير السعدي — عبر QuranEnc.com، بلا تعديل.',
@@ -86,7 +86,7 @@ export const ATTRIBUTIONS: {
     name: 'تفسير ابن كثير',
     source: 'تفسير القرآن العظيم — ٦٢٣٦ آية كاملة',
     publisher: 'إسماعيل بن عمر ابن كثير، عن قاعدة بيانات مركز تفسير للدراسات القرآنية (tafsir.net)',
-    version: 'قاعدة tafsir-mcp-data',
+    version: 'نسخة قاعدة بيانات المركز (٦٢٣٦ آية)',
     license: 'Creative Commons Attribution 4.0 (CC BY 4.0) — نسبة المركز مع رابط الرخصة',
     credit:
       'تفسير ابن كثير — قاعدة بيانات مركز تفسير للدراسات القرآنية (tafsir.net)، رخصة CC BY 4.0، بلا تعديل.',
@@ -97,7 +97,7 @@ export const ATTRIBUTIONS: {
     name: 'الأحاديث',
     source: 'موسوعة الأحاديث النبوية — ٣٥٧٤ حديثًا في ٤٩٣ بابًا',
     publisher: 'HadeethEnc.com',
-    version: 'غير مذكور في الموقع حاليًا',
+    version: 'لا يُنشر رقم إصدار للموسوعة؛ البيانات مسحوبة من واجهة المصدر',
     license: 'الاستخدام مع سلامة النص ونسبة واضحة إلى HadeethEnc.com، وبلا إعلانات غير مناسبة بجواره',
     credit: 'الحديث وشرحه ودرجته من موسوعة الأحاديث النبوية HadeethEnc.com.',
     url: 'https://hadeethenc.com',
@@ -106,7 +106,7 @@ export const ATTRIBUTIONS: {
     name: 'الأذكار',
     source: 'حصن المسلم — سعيد بن علي بن وهف القحطاني',
     publisher: 'حصن المسلم، والأسانيد من كتب السنة',
-    version: 'غير مذكور في الموقع حاليًا',
+    version: 'نص الكتاب كما هو منشور، بلا رقم إصدار على الموقع',
     license: 'نصوص الأذكار بأسانيدها، تُعرض بلا تعديل',
     credit: 'الأذكار من «حصن المسلم» بأسانيدها، وتُعرض بنصها دون تعديل.',
     url: 'https://hadeethenc.com',
