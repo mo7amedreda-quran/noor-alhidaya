@@ -70,8 +70,8 @@ export default function Sadaqa() {
   return (
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
-        <p className="eyebrow">صدقة على روح</p>
-        <h1 className="mt-4 page-title">صدقة على روح</h1>
+        <p className="eyebrow">إهداء ثواب القراءة</p>
+        <h1 className="mt-4 page-title">إهداء ثواب القراءة</h1>
         <p className="mt-3 text-[13px] leading-7 text-muted-foreground">
           خصّص قراءتك اليومية إهداءً لشخص عزيز، واحتفظ باسمه وسجلّ قراءاتك في مكان واحد.
         </p>
@@ -117,7 +117,7 @@ export default function Sadaqa() {
           </div>
           <div>
             <label htmlFor="sadaqa-perday" className="eyebrow">
-              مقدار القراءة اليومي (اختياري)
+              مقدار القراءة اليومي — عدد الأجزاء (اختياري)
             </label>
             <input
               id="sadaqa-perday"

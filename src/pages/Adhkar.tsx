@@ -17,11 +17,23 @@ export default function Adhkar() {
   const favorites = useFavorites()
   const [reminders, setReminders] = useReminderSettings()
   const [permissionNote, setPermissionNote] = useState<string | null>(null)
+  // قسم الصباح والمساء: التقسيم من تصنيف المصدر نفسه (both/morning/evening) لا من اجتهادنا
+  const [timeOfDay, setTimeOfDay] = useState<'morning' | 'evening'>('morning')
 
   const category = useMemo(() => {
     if (!data) return null
     return data.categories.find((item) => item.id === active) ?? data.categories[0]
   }, [data, active])
+
+  const isMorningEvening = category?.id === 'morning-evening'
+  const visibleItems = useMemo(() => {
+    const items = category?.items ?? []
+    if (!isMorningEvening) return items
+    return items.filter((item) => {
+      const part = item.part ?? 'both'
+      return part === 'both' || part === timeOfDay
+    })
+  }, [category, isMorningEvening, timeOfDay])
 
   return (
     <Container>
@@ -78,8 +90,35 @@ export default function Adhkar() {
       ) : null}
       {error ? <p className="mt-10 text-sm text-muted-foreground">تعذّر تحميل الأذكار.</p> : null}
 
+      {isMorningEvening ? (
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="وقت الذكر">
+          {([
+            { id: 'morning', label: 'أذكار الصباح' },
+            { id: 'evening', label: 'أذكار المساء' },
+          ] as const).map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setTimeOfDay(option.id)}
+              aria-pressed={timeOfDay === option.id}
+              className={cn(
+                'focus-quiet inline-flex min-h-10 items-center rounded-full border px-3.5 text-[12px] transition-colors',
+                timeOfDay === option.id
+                  ? 'border-gold/60 bg-gold-soft/40 text-foreground'
+                  : 'border-border text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+          <span className="text-[11px] text-muted-foreground">
+            التقسيم حسب تصنيف المصدر: المشترك يظهر في الوقتين.
+          </span>
+        </div>
+      ) : null}
+
       <div className="mt-4 flex max-w-[62ch] flex-col">
-        {category?.items.map((item) => {
+        {visibleItems.map((item) => {
           // عدّاد مستقل لكل قسم: الصباح لا يشارك المساء
           const countKey = `${category?.id ?? 'all'}:${item.id}`
           const count = counts[countKey] ?? 0

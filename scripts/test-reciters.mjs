@@ -1,0 +1,25 @@
+import { chromium } from 'playwright'
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4318/noor-alhidaya/'
+const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1200, height: 950 }, locale: 'ar-EG' })
+const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 80)))
+const res = []; const check = (n, ok, d = '') => res.push(`${ok ? 'PASS' : 'FAIL'} ${n}${d ? ' — ' + d : ''}`)
+await p.goto(BASE + '#/reciters', { waitUntil: 'networkidle' })
+await p.waitForTimeout(2500)
+const names = await p.evaluate(() =>
+  [...document.querySelectorAll('main ul li > button')].map((b) => b.querySelector('span span')?.textContent?.trim() ?? ''),
+)
+check('مرتّب أبجديًا', names.slice(0, 5).join('|') === [...names].sort((a, b) => a.localeCompare(b, 'ar')).slice(0, 5).join('|'), names.slice(0, 3).join(' | '))
+const firstText = await p.locator('main ul li').first().innerText()
+check('صيغة العدد سليمة', /سورة|سورتان|سور\b/.test(firstText) && !/١ سورة\b/.test(firstText), firstText.replace(/\n/g, ' | ').slice(0, 80))
+await p.getByRole('button', { name: 'نسخ جزئية' }).click()
+await p.waitForTimeout(700)
+const partial = await p.locator('main ul li').count()
+const partialText = await p.locator('main ul li').first().innerText()
+check('فلتر النسخ الجزئية شغال', partial > 0 && /جزئية/.test(partialText), `${partial} · ${partialText.replace(/\n/g, ' | ').slice(0, 70)}`)
+await p.getByRole('button', { name: 'المصحف كامل' }).click()
+await p.waitForTimeout(700)
+const fullFirst = await p.locator('main ul li').first().innerText()
+check('النسخ الكاملة بلا وسم جزئي', !/جزئية/.test(fullFirst), fullFirst.replace(/\n/g, ' | ').slice(0, 70))
+console.log(res.join('\n')); console.log(`TOTAL ${res.filter(x => x.startsWith('PASS')).length}/${res.length}`)
+console.log('ERRORS:', errs.length ? errs.join(' | ') : 'none')
+await b.close()

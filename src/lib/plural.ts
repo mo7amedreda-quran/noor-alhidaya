@@ -8,6 +8,14 @@ export function ayahsLabel(count: number): string {
   return `${toArabicDigits(count)} آية`
 }
 
+/** «سورة واحدة» / «سورتان» / «٦ سور» / «١١٤ سورة». */
+export function surahsLabel(count: number): string {
+  if (count === 1) return 'سورة واحدة'
+  if (count === 2) return 'سورتان'
+  if (count >= 3 && count <= 10) return `${toArabicDigits(count)} سور`
+  return `${toArabicDigits(count)} سورة`
+}
+
 /** «نتيجة واحدة» / «نتيجتان» / «٥ نتائج» / «٥٨ نتيجة». */
 export function resultsLabel(count: number): string {
   if (count === 0) return 'لا نتائج'

@@ -5,6 +5,7 @@ import { getReciterEditions, surahFileUrl, type ReciterEdition } from '@/data/au
 import { getSurahList } from '@/data/quran'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { localizeDigits, normalizeArabic, toArabicDigits } from '@/lib/arabic'
+import { surahsLabel } from '@/lib/plural'
 import { cn } from '@/lib/utils'
 import { pause, playTrack, resume, usePlayer } from '@/lib/player'
 
@@ -22,11 +23,21 @@ export default function Reciters() {
 
   const list = editions ?? []
 
+  const [scope, setScope] = useState<'all' | 'full' | 'partial'>('all')
+
+  // ترتيب أبجدي بالاسم ثم باسم المصحف — القائمة كانت بترتيب المصدر بلا نظام
+  const sorted = useMemo(
+    () => [...list].sort((a, b) => a.name.localeCompare(b.name, 'ar') || a.moshaf.localeCompare(b.moshaf, 'ar')),
+    [list],
+  )
+
   const filtered = useMemo(() => {
     const q = normalizeArabic(query)
-    if (!q) return list
-    return list.filter((item) => normalizeArabic(`${item.name} ${item.moshaf}`).includes(q))
-  }, [list, query])
+    const byScope =
+      scope === 'all' ? sorted : sorted.filter((item) => (scope === 'full' ? item.surahs.length === 114 : item.surahs.length < 114))
+    if (!q) return byScope
+    return byScope.filter((item) => normalizeArabic(`${item.name} ${item.moshaf}`).includes(q))
+  }, [sorted, query, scope])
 
   const nameOf = (number: number) => surahList?.find((item) => item.number === number)?.nameClean ?? String(number)
 
@@ -62,7 +73,30 @@ export default function Reciters() {
         </p>
       </header>
 
-      <div className="mt-8 flex items-center gap-3 border-b border-gold/25 pb-2 focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="نطاق النسخ">
+        {([
+          { id: 'all', label: 'كل النسخ' },
+          { id: 'full', label: 'المصحف كامل' },
+          { id: 'partial', label: 'نسخ جزئية' },
+        ] as const).map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => setScope(option.id)}
+            aria-pressed={scope === option.id}
+            className={cn(
+              'focus-quiet inline-flex min-h-10 items-center rounded-full border px-3.5 text-[12px] transition-colors',
+              scope === option.id
+                ? 'border-gold/60 bg-gold-soft/40 text-foreground'
+                : 'border-border text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 flex items-center gap-3 border-b border-gold/25 pb-2 focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <input
           ref={searchRef}
@@ -109,7 +143,8 @@ export default function Reciters() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] text-foreground">{localizeDigits(reciter.name)}</span>
                     <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
-                      {localizeDigits(reciter.moshaf)} · {toArabicDigits(reciter.surahs.length)} سورة
+                      {localizeDigits(reciter.moshaf)} · {surahsLabel(reciter.surahs.length)}
+                      {reciter.surahs.length < 114 ? ' · نسخة جزئية' : ''}
                     </span>
                   </span>
                   <span className="shrink-0 text-[11px] text-muted-foreground">{open ? 'إغلاق' : 'السور'}</span>

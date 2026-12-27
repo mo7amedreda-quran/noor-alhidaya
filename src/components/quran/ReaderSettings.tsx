@@ -99,7 +99,8 @@ export function ReaderSettings({ preview }: { preview?: string }) {
           </div>
 
           <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
-            عرض كلمة بكلمة والترجمة يحتاجان بيانات مرخّصة غير متوفرة في المشروع بعد — لن يُعرض نص بلا مصدر.
+            عرض كلمة بكلمة يحتاج بيانات مرخّصة غير متوفرة بعد. أما الترجمة الإنجليزية فمتاحة من
+            Saheeh International — Noor International Center عبر QuranEnc.com، وتظهر بجوار الآية عند تشغيلها.
           </p>
         </div>
       ) : null}
