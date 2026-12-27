@@ -5,7 +5,10 @@
    - بقية ملفات الموقع (JS/CSS/خطوط/أيقونات): stale-while-revalidate.
    - التلاوات الخارجية: لا تُخزَّن (بث وتتراوح طلباته).
 */
-const VERSION = 'v1'
+// النسخة تُشتق من معرّف البناء المارَّ في رابط التسجيل (sw.js?v=<hash>)،
+// فكل بناء جديد = كاش جديد = لا نسخة قديمة عالقة عند الزائر.
+const BUILD_ID = new URL(self.location.href).searchParams.get('v') || 'dev'
+const VERSION = BUILD_ID
 const SHELL_CACHE = `noor-shell-${VERSION}`
 const DATA_CACHE = `noor-data-${VERSION}`
 
@@ -64,7 +67,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const fresh = await fetch(request)
+          const fresh = await fetch(request, { cache: 'no-cache' })
           const cache = await caches.open(SHELL_CACHE)
           cache.put(scopeUrl('./index.html'), fresh.clone())
           return fresh
