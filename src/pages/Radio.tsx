@@ -17,11 +17,11 @@ const SLEEP_OPTIONS = [
 
 export default function Radio() {
   const { data, loading, error: loadError } = useAsyncData(() => getRadioStations(), [])
-  // بعض المحطات مكررة حرفيًا في المصدر (نفس الاسم ونفس الرابط) — نعرضها مرة واحدة
+  // بعض المحطات مكررة في المصدر بنفس الاسم (وروابط مختلفة) — نعرض الاسم مرة واحدة
   const stations = useMemo(() => {
     const seen = new Set<string>()
     return (data ?? []).filter((item) => {
-      const key = `${item.url}|${item.name.trim()}`
+      const key = item.name.trim()
       if (seen.has(key)) return false
       seen.add(key)
       return true

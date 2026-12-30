@@ -39,10 +39,9 @@
     <script>
       // روابط من غير هاش (/quran، /hadith…) تُفتح على القسم نفسه بدل الرئيسية
       try {
-        var base = /\/noor-alhidayah\/?$/
-        if (!location.hash && !base.test(location.pathname)) {
-          var tail = location.pathname.replace(/^.*?\/noor-alhidayah\/?/, '')
-          if (tail) location.replace(location.origin + location.pathname.replace(/[^/]*$/, '') + '#/' + tail + location.search)
+        var m = location.pathname.match(/\/noor-alhidayah(\/.*)?$/)
+        if (!location.hash && m && m[1] && m[1].length > 1) {
+          location.replace(location.origin + '/noor-alhidayah/#' + m[1] + location.search)
         }
       } catch (e) {}
     </script>
