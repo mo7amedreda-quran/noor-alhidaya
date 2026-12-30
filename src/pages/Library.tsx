@@ -65,6 +65,7 @@ export default function Library() {
     if (id === 'mushaf') return '١١٤ سورة'
     if (id === 'tafsir') return '١١٤ سورة'
     if (id === 'adhkar') return '١٥٣ موضعًا'
+    if (id === 'hadith') return `${toArabicDigits(hadithTotal)} حديثًا`
     if (!index) return ''
     const categoryId = SECTION_CATEGORY[id]
     const category = categoryId ? index.categories.find((item) => item.id === categoryId) : undefined
@@ -89,7 +90,7 @@ export default function Library() {
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-[17px] font-bold">{section.title}</h2>
                 <span className="text-[11px] text-muted-foreground">
-          {SECTION_CATEGORY[section.id] ? `منها ${count(section.id)}` : count(section.id)}
+          {section.id !== 'hadith' && SECTION_CATEGORY[section.id] ? `منها ${count(section.id)}` : count(section.id)}
         </span>
               </div>
               <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{section.detail}</p>

@@ -4,7 +4,7 @@ import { Bookmark, BookmarkCheck, Check } from 'lucide-react'
 import { Container } from '@/components/layout/Container'
 import { Progress } from '@/components/ui/progress'
 import { getSurah, getSurahList } from '@/data/quran'
-import { getTafsirSurahText } from '@/data/tafsir-sources'
+import { TAFSIR_SOURCES, getTafsirSurahText } from '@/data/tafsir-sources'
 import { TafsirSourceTabs } from '@/components/quran/TafsirSourceTabs'
 import { MUYASSAR_CREDIT } from '@/data/sources'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -44,7 +44,9 @@ export default function Tafsir() {
     <Container>
       <header className="enter max-w-[62ch] pt-12 sm:pt-16">
         <p className="eyebrow">التفسير</p>
-        <h1 className="mt-4 page-title">التفسير الميسَّر</h1>
+        <h1 className="mt-4 page-title">
+          {TAFSIR_SOURCES.find((item) => item.id === source)?.name ?? 'التفسير'}
+        </h1>
         <p className="mt-3 text-[15px] text-muted-foreground">سورة {meta?.nameClean ?? '…'}</p>
       </header>
 
@@ -69,7 +71,7 @@ export default function Tafsir() {
         <div className="ms-auto flex min-w-[10rem] flex-1 items-center gap-3">
           <Progress value={progress} label="تقدّم السورة" className="flex-1" />
           <span className="text-xs text-muted-foreground">
-            {toArabicDigits(doneForSurah.length)} من {toArabicDigits(surah?.ayahs.length ?? 0)}
+            {surah ? `${toArabicDigits(doneForSurah.length)} من ${toArabicDigits(surah.ayahs.length)}` : '—'}
           </span>
         </div>
       </div>

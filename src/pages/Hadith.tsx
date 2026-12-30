@@ -300,7 +300,7 @@ export default function Hadith() {
         <header className="mt-2 max-w-[46rem] border-b border-border/60 pb-3">
           <h2 className="font-display text-[19px] font-bold text-foreground">{category.title}</h2>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            {toArabicDigits(filteredItems.length)} حديثًا في هذا الباب
+            {loading ? 'جارٍ التحميل…' : `${toArabicDigits(filteredItems.length)} حديثًا في هذا الباب`}
             {grade !== 'all' ? ' بعد تصفية الدرجة' : ''}
           </p>
         </header>

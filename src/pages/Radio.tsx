@@ -17,7 +17,16 @@ const SLEEP_OPTIONS = [
 
 export default function Radio() {
   const { data, loading, error: loadError } = useAsyncData(() => getRadioStations(), [])
-  const stations = data ?? []
+  // بعض المحطات مكررة حرفيًا في المصدر (نفس الاسم ونفس الرابط) — نعرضها مرة واحدة
+  const stations = useMemo(() => {
+    const seen = new Set<string>()
+    return (data ?? []).filter((item) => {
+      const key = `${item.url}|${item.name.trim()}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }, [data])
   const [query, setQuery] = useState('')
   // المحطات نوعان: القرآن والتلاوات، وصوتيات أخرى (فتاوى/تراجم/أذكار) — ما نخلطهمش تحت اسم واحد
   const [kind, setKind] = useState<'quran' | 'other'>('quran')
