@@ -1,4 +1,4 @@
-import { normalizeArabic, wordMatches } from '@/lib/arabic'
+import { normalizeArabic, wordForms } from '@/lib/arabic'
 import { dayOfYear } from '@/lib/date'
 import type { Ayah, AyahSearchHit, MushafPage, MushafPageLayout, Surah, SurahMeta } from './types'
 
@@ -69,14 +69,14 @@ interface RawIndexEntry {
   t: string
 }
 
-let indexPromise: Promise<{ items: RawIndexEntry[]; words: string[][] }> | null = null
+let indexPromise: Promise<{ items: RawIndexEntry[]; words: string[][][] }> | null = null
 
 function loadIndex() {
   if (!indexPromise) {
     indexPromise = fetchData<RawIndexEntry[]>('quran/search-index.json').then((items) => ({
       items,
-      // كلمات كل آية مطبَّعة، فالمطابقة تكون على الكلمة كاملة لا على جزء منها
-      words: items.map((item) => normalizeArabic(item.t).split(' ').filter(Boolean)),
+      // صور كل كلمة (تطبيع + فصل السوابق + الألف الخنجرية) — تُحسب مرة واحدة عند التحميل
+      words: items.map((item) => item.t.split(' ').filter(Boolean).map((word) => wordForms(word))),
     }))
     indexPromise.catch(() => {
       indexPromise = null
@@ -100,43 +100,50 @@ export async function searchAyat(query: string, limit = 20, options: SearchOptio
   const normalizedQuery = normalizeArabic(query)
   if (normalizedQuery.length < 2) return []
   const tokens = normalizedQuery.split(' ').filter(Boolean)
+  const tokenForms = tokens.map((token) => new Set(wordForms(token)))
   const [{ items, words }, surahs] = await Promise.all([loadIndex(), getSurahList()])
-  const scored: { index: number; score: number; exact: boolean }[] = []
+  const scored: { index: number; score: number; phrase: boolean }[] = []
+
+  const wordHit = (forms: string[], token: Set<string>) => forms.some((form) => token.has(form))
 
   for (let i = 0; i < words.length; i += 1) {
-    let score = 0
-    let ok = true
-    let exact = true
-    for (const token of tokens) {
+    const ayahWords = words[i]
+    if (!ayahWords.length) continue
+
+    if (tokenForms.length === 1) {
       let hits = 0
-      let loose = 0
-      for (const word of words[i]) {
-        if (word === token) hits += 1
-        else if (wordMatches(word, token)) loose += 1
-      }
-      if (hits || loose) {
-        score += hits * 10 + loose * 4
-        if (!hits) exact = false
-        continue
-      }
-      ok = false
-      break
+      for (const forms of ayahWords) if (wordHit(forms, tokenForms[0])) hits += 1
+      if (hits) scored.push({ index: i, score: hits * 10, phrase: false })
+      continue
     }
-    if (ok) scored.push({ index: i, score, exact })
+
+    // أكثر من كلمة: تُطابق كعبارة متصلة بالترتيب، لا ككلمات متفرقة
+    let hits = 0
+    for (let start = 0; start + tokenForms.length <= ayahWords.length; start += 1) {
+      let ok = true
+      for (let step = 0; step < tokenForms.length; step += 1) {
+        if (!wordHit(ayahWords[start + step], tokenForms[step])) {
+          ok = false
+          break
+        }
+      }
+      if (ok) hits += 1
+    }
+    if (hits) scored.push({ index: i, score: 1000 + hits * 10, phrase: true })
   }
 
   if (options.sort === 'mushaf') scored.sort((a, b) => a.index - b.index)
   else scored.sort((a, b) => b.score - a.score || a.index - b.index)
 
   const byNumber = new Map(surahs.map((s) => [s.number, s]))
-  return scored.slice(0, limit).map(({ index, exact }) => {
+  return scored.slice(0, limit).map(({ index, phrase }) => {
     const entry = items[index]
     return {
       surah: entry.s,
       surahName: byNumber.get(entry.s)?.nameClean ?? String(entry.s),
       ayah: entry.a,
       text: entry.t,
-      reason: exact ? 'مطابقة الكلمة' : 'مطابقة الصيغة',
+      reason: phrase ? 'مطابقة العبارة' : 'مطابقة الكلمة',
     }
   })
 }

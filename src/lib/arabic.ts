@@ -34,39 +34,43 @@ export function fromArabicDigits(value: string): string {
     .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
 }
 
-/** حروف الجر والعطف اللي بتتصل بالكلمة: «بالرحمن» فيها «الرحمن». */
-const PROCLITICS = ['وال', 'بال', 'كال', 'فال', 'لل', 'و', 'ف', 'ب', 'ك', 'ل']
+/** سوابق تُفصل من أول الكلمة عند المقارنة: حروف الجر/العطف ثم «ال». */
+const CLITICS = ['وال', 'بال', 'كال', 'فال', 'لل', 'و', 'ف', 'ب', 'ك', 'ل', 'ال']
 
 /**
- * صور الكلمة للمطابقة: الكلمة كما هي، والكلمة بعد فصل حرف جر/عطف متصل بها.
- * لا تُفصل «ال» وحدها، فالكتاب ≠ كتاب، ولا تُفصل حروف ليست من هذه المجموعة
- * (فـ«فتاب» لا تُصبح «تاب»).
+ * الكلمة وصورها بعد فصل السوابق: «الكتاب» ← «الكتاب» و«كتاب»،
+ * و«بالكتاب» ← «بالكتاب» و«كتاب» و«الكتاب». الفصل لا يمسّ الجذر،
+ * فـ«كاتب» تبقى «كاتب» ولا تصير «كتاب».
  */
-export function cliticVariants(word: string): string[] {
-  const variants = [word]
-  for (const prefix of PROCLITICS) {
-    if (word.startsWith(prefix) && word.length - prefix.length >= 2) {
-      variants.push(word.slice(prefix.length))
-    }
+export function wordCores(word: string): string[] {
+  const cores = new Set<string>([word])
+  for (const prefix of CLITICS) {
+    if (word.startsWith(prefix) && word.length - prefix.length >= 2) cores.add(word.slice(prefix.length))
   }
-  return variants
-}
-
-/** هل الكلمة تساوي المطلوب أو تساوي إحدى صوره المتصلة بحرف جر؟ */
-export function wordMatches(word: string, token: string): boolean {
-  const variants = cliticVariants(word)
-  if (variants.includes(token)) return true
-  const skeleton = wordSkeleton(token)
-  if (skeleton.length < 2) return false
-  // رسم مختلف لنفس الكلمة: «الرحمن»/«الرحمان»، «الكتاب»/«الكتب» — فرق حرف واحد كحد أقصى
-  return variants.some(
-    (variant) => wordSkeleton(variant) === skeleton && Math.abs(variant.length - token.length) <= 1,
-  )
+  return [...cores]
 }
 
 /**
- * هيكل الكلمة بدون حروف المد (ا و ي): يقارن رسمين لنفس الكلمة
- * مثل «الرحمن» و«الرحمان»، ولا يطابق كلمة داخل كلمة أخرى.
+ * كل صور الكلمة للمطابقة: التشكيل محذوف، والألف الخنجرية (ٰ) تُحسب مرة ألفاً
+ * ومرة محذوفة، فتتساوى «الرحمن» و«الرحمان» على رسم المصحف.
+ */
+export function wordForms(raw: string): string[] {
+  const forms = new Set<string>()
+  for (const text of [raw, raw.replace(/\u0670/g, '')]) {
+    for (const core of wordCores(normalizeArabic(text))) forms.add(core)
+  }
+  return [...forms]
+}
+
+/** هل الكلمتان نفس الكلمة بعد التطبيع وفصل السوابق؟ */
+export function wordMatches(word: string, token: string): boolean {
+  const tokenForms = new Set(wordForms(token))
+  return wordForms(word).some((form) => tokenForms.has(form))
+}
+
+/**
+ * هيكل الكلمة بدون حروف المد (ا و ي) — يُستخدم في التظليل فقط،
+ * وليس في المطابقة، لأنه يخلط «كتاب» بـ«كاتب».
  */
 export function wordSkeleton(word: string): string {
   return normalizeArabic(word).replace(/[اويى]/g, '')
