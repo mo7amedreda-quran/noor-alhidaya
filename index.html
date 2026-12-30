@@ -36,6 +36,16 @@
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
       } catch (e) {}
     </script>
+    <script>
+      // روابط من غير هاش (/quran، /hadith…) تُفتح على القسم نفسه بدل الرئيسية
+      try {
+        var base = /\/noor-alhidayah\/?$/
+        if (!location.hash && !base.test(location.pathname)) {
+          var tail = location.pathname.replace(/^.*?\/noor-alhidayah\/?/, '')
+          if (tail) location.replace(location.origin + location.pathname.replace(/[^/]*$/, '') + '#/' + tail + location.search)
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

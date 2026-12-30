@@ -202,6 +202,14 @@ export default function Surah() {
     document.getElementById(`ayah-${current}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [current])
 
+  // تغيير السورة يقفل لوحة التفسير: نص الآية القديمة ما يفضلش معروضًا تحت سورة تانية
+  useEffect(() => {
+    setOpenTafsir(null)
+    setTafsirAyah(null)
+    setTafsirText(null)
+    setTafsirLoading(false)
+  }, [surahNumber])
+
   const loadTafsir = async (ayahNumber: number, sourceId: string) => {
     setTafsirAyah(ayahNumber)
     setTafsirLoading(true)
