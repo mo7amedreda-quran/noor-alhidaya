@@ -37,7 +37,7 @@ const GRADE_FILTERS = [
 export default function Hadith() {
   const { data: index, loading, error } = useAsyncData(() => getHadithIndex(), [])
   const { data: searchIndex } = useAsyncData(() => getHadithSearchIndex(), [])
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   // ?category=ID يفتح الباب المطلوب مباشرة (روابط من صفحة السيرة وغيرها)
   const [active, setActive] = useState<string | null>(() => searchParams.get('category'))
   const [query, setQuery] = useState('')
@@ -69,15 +69,29 @@ export default function Hadith() {
     return index.categories.find((item) => item.id === active) ?? null
   }, [index, active])
 
+  /** اختيار باب: يحدّث الحالة والرابط معًا، فرجوع المتصفح يرجّع الباب السابق. */
+  const selectCategory = (id: string) => {
+    setActive(id)
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('category', id)
+        return next
+      },
+      { replace: false },
+    )
+  }
+
   // ?category=ID يتغيّر والموقع شغّال (روابط من المكتبة/السيرة) — نتبع الرابط
   useEffect(() => {
     const fromUrl = searchParams.get('category')
     if (fromUrl) setActive(fromUrl)
   }, [searchParams])
 
-  // الصفحة تفتح على محتوى: باب افتراضي بدل شاشة فاضية
+  // الصفحة تفتح على محتوى: باب افتراضي بدل شاشة فاضية — وكذلك لو الباب في الرابط غير موجود
   useEffect(() => {
-    if (active || !index?.categories.length) return
+    if (!index?.categories.length) return
+    if (active && index.categories.some((item) => item.id === active)) return
     const preferred =
       index.categories.find((item) => item.title === 'الإيمان') ??
       index.categories.find((item) => item.title.includes('الإيمان')) ??
@@ -130,7 +144,9 @@ export default function Hadith() {
 
   useEffect(() => {
     if (!searchResults) {
-      if (!category) setItems([])
+      // مسح البحث يرجّع محتوى الباب الافتراضي، لا نتائج البحث القديمة
+      if (category) setReloadKey((key) => key + 1)
+      else setItems([])
       return
     }
     let alive = true
@@ -229,7 +245,7 @@ export default function Hadith() {
               <button
                 key={root.id}
                 type="button"
-                onClick={() => setActive(root.id)}
+                onClick={() => selectCategory(root.id)}
                 aria-pressed={active === root.id}
                 className={cn(
                   'focus-quiet inline-flex min-h-9 items-center rounded-full border px-3 text-[12px] transition-colors',
@@ -243,7 +259,7 @@ export default function Hadith() {
               </button>
             ))}
           </div>
-          <ChapterTree roots={tree} active={active} onSelect={setActive} />
+          <ChapterTree roots={tree} active={active} onSelect={selectCategory} />
         </div>
       ) : null}
 
