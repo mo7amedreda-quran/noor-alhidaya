@@ -32,8 +32,8 @@ export function Header() {
           <span className="whitespace-nowrap font-display text-[17px] font-bold leading-none tracking-normal">نور الهداية</span>
         </Link>
 
-        <Nav className="hidden md:flex" />
-        <div className="relative hidden md:block">
+        <Nav className="hidden lg:flex" />
+        <div className="relative hidden lg:block">
           <button
             type="button"
             onClick={() => setMoreOpen((value) => !value)}
@@ -80,7 +80,7 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            className="focus-quiet inline-flex size-10 items-center justify-center rounded-full text-muted-foreground md:hidden"
+            className="focus-quiet inline-flex size-10 items-center justify-center rounded-full text-muted-foreground lg:hidden"
           >
             {mobileOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
           </button>
@@ -91,7 +91,7 @@ export function Header() {
         // لوحة ثابتة بارتفاع الشاشة تحت الترويسة: لا تتأثر بطولها ولا تدفع الروابط خارج الشاشة
         <div
           id="mobile-nav"
-          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-border/70 bg-background/98 backdrop-blur-md md:hidden"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-border/70 bg-background/98 backdrop-blur-md lg:hidden"
         >
           <Container className="py-2 pb-10">
             <Nav variant="stacked" onNavigate={() => setMobileOpen(false)} />

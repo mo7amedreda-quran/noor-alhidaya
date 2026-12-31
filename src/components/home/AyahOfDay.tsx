@@ -62,7 +62,7 @@ export function AyahOfDay() {
         <p className="mt-8 text-sm leading-7 text-muted-foreground">تعذّر تحميل آية اليوم. أعد تحميل الصفحة.</p>
       ) : data ? (
         <>
-          <div className="he-mihrab mt-6 max-w-[38rem]">
+          <div className="he-mihrab he-ayah-card mt-6 max-w-[38rem]">
             <p
               className="ayah-text enter-late text-center"
               style={{ fontSize: 'clamp(1.45rem, 1.05rem + 1.15vw, 2.5rem)' }}
@@ -81,7 +81,7 @@ export function AyahOfDay() {
                 onClick={copy}
                 aria-label="نسخ الآية"
                 title="نسخ الآية"
-                className="focus-quiet inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                className="focus-quiet inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
               >
                 {copied ? <Check className="size-4 text-primary" aria-hidden /> : <Copy className="size-4" aria-hidden />}
               </button>
@@ -90,13 +90,13 @@ export function AyahOfDay() {
                 onClick={share}
                 aria-label="مشاركة الآية"
                 title="مشاركة الآية"
-                className="focus-quiet inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                className="focus-quiet inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Share2 className="size-4" aria-hidden />
               </button>
               <Link
                 to={`/tafsir?surah=${data.surah.number}&ayah=${data.ayah.n}`}
-                className="focus-quiet ms-2 text-sm text-primary underline decoration-primary/25 underline-offset-4"
+                className="focus-quiet ms-2 inline-flex min-h-11 items-center text-sm text-primary underline decoration-primary/25 underline-offset-4"
               >
                 اقرأ تفسيرها
               </Link>

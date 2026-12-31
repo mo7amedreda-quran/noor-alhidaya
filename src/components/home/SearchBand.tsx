@@ -48,7 +48,7 @@ export function SearchBand({ className }: { className?: string } = {}) {
       </div>
 
       <form
-        className="mt-6 flex h-12 items-center gap-3 rounded-lg border border-input bg-card/50 px-4 transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+        className="he-search-form mt-6 flex min-h-14 items-center gap-3 rounded-lg border border-input bg-card/50 px-4 transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
         onSubmit={(event) => {
           event.preventDefault()
           if (query.trim().length >= 2) navigate(`/search?q=${encodeURIComponent(query.trim())}`)
@@ -68,12 +68,12 @@ export function SearchBand({ className }: { className?: string } = {}) {
             type="button"
             onClick={() => setQuery('')}
             aria-label="مسح البحث"
-            className="focus-quiet inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+            className="focus-quiet inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
           >
             <X className="size-4" aria-hidden />
           </button>
         ) : null}
-        <button type="submit" className="focus-quiet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring shrink-0 rounded-md bg-primary px-4 py-1.5 text-sm text-primary-foreground">
+        <button type="submit" className="focus-quiet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring inline-flex min-h-11 shrink-0 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">
           ابحث
         </button>
       </form>
@@ -98,7 +98,7 @@ export function SearchBand({ className }: { className?: string } = {}) {
                 <li key={`${hit.surah}-${hit.ayah}`}>
                   <Link
                     to={`/quran/${hit.surah}?ayah=${hit.ayah}`}
-                    className="focus-quiet group block py-5"
+                    className="he-search-hit focus-quiet group block py-5"
                   >
                     <p className="ayah-text-sm line-clamp-2 text-foreground/90">{hit.text}</p>
                     <p className="mt-2 text-xs text-muted-foreground">

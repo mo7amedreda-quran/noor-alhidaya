@@ -15,7 +15,7 @@ export function PrimaryCta() {
   const adhkar = morning ? 'أذكار الصباح' : 'أذكار المساء'
 
   return (
-    <div className="mt-8">
+    <div className="he-primary-cta mt-8">
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button asChild size="lg">
         <Link to={target}>
@@ -23,11 +23,11 @@ export function PrimaryCta() {
           <ArrowLeft className="size-4" aria-hidden />
         </Link>
       </Button>
-      <Link to="/quran" className="focus-quiet inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/quran" className="focus-quiet inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <BookOpen className="size-4" aria-hidden />
         فهرس المصحف
       </Link>
-      <Link to="/adhkar" className="focus-quiet text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground">
+      <Link to="/adhkar" className="focus-quiet inline-flex min-h-11 items-center text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground">
         {adhkar}
       </Link>
     </div>

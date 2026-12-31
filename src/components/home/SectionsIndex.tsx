@@ -35,12 +35,12 @@ function SectionCard({ index, title, desc, to, planned }: CardProps) {
       {planned ? (
         <span className="text-[11px] text-muted-foreground">قريبًا</span>
       ) : (
-        <ArrowLeft className="size-4 text-muted-foreground/60" aria-hidden />
+        <ArrowLeft className="he-index-arrow size-4 text-muted-foreground/60" aria-hidden />
       )}
     </div>
   )
   return to && !planned ? (
-    <Link to={to} className="focus-quiet block hover:border-gold/40">
+    <Link to={to} className="he-index-card focus-quiet block">
       {inner}
     </Link>
   ) : (

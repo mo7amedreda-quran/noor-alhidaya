@@ -67,7 +67,7 @@ export function RadioMiniPanel() {
                   })
                 }}
                 aria-label={`${playing ? 'إيقاف' : 'تشغيل'} ${station.name}`}
-                className="focus-quiet inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+                className="focus-quiet inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
               >
                 {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
               </button>
@@ -77,7 +77,7 @@ export function RadioMiniPanel() {
           )
         })}
       </ul>
-      <Link to="/radio" className="focus-quiet mt-2 inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4">
+      <Link to="/radio" className="focus-quiet mt-2 inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-primary/25 underline-offset-4">
         كل المحطات
       </Link>
     </div>
@@ -114,7 +114,7 @@ export function RadioStrip() {
                   })
                 }}
                 aria-label={`${playing ? 'إيقاف' : 'تشغيل'} ${station.name}`}
-                className="focus-quiet inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+                className="focus-quiet inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
               >
                 {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
               </button>
@@ -124,7 +124,7 @@ export function RadioStrip() {
           )
         })}
         <li className="ms-auto">
-          <Link to="/radio" className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4">
+          <Link to="/radio" className="focus-quiet inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-primary/25 underline-offset-4">
             كل المحطات
           </Link>
         </li>
@@ -158,19 +158,19 @@ export function FavoritesPanel() {
       <div className="mt-2 flex flex-wrap items-center gap-x-4">
         <Link
           to="/khatma"
-          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+          className="focus-quiet inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-primary/25 underline-offset-4"
         >
           خطة الختمة
         </Link>
         <Link
           to="/tafsir"
-          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+          className="focus-quiet inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-primary/25 underline-offset-4"
         >
           التفسير
         </Link>
         <Link
           to="/reciters"
-          className="focus-quiet inline-flex min-h-9 items-center text-[12px] text-primary underline decoration-primary/25 underline-offset-4"
+          className="focus-quiet inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-primary/25 underline-offset-4"
         >
           القرّاء
         </Link>

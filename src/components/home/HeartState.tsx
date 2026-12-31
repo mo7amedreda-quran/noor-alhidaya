@@ -174,7 +174,7 @@ export function HeartState() {
               onClick={() => pick(state.id)}
               aria-pressed={isActive}
               className={cn(
-                'focus-quiet flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3.5 text-start text-[13px] transition-colors',
+                'he-mood-btn focus-quiet flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3.5 text-start text-[13px]',
                 isActive
                   ? 'border-gold/60 bg-card/70 text-foreground'
                   : 'border-border text-muted-foreground hover:border-gold/40 hover:text-foreground',
@@ -194,7 +194,7 @@ export function HeartState() {
       ) : error ? (
         <p className="mt-8 text-sm text-muted-foreground">تعذّر تحميل الآيات. جرّب حالة أخرى.</p>
       ) : data && active ? (
-        <div className="mt-8">
+        <div key={`${selected}-${turn}`} className="he-heart-answer mt-8" aria-live="polite">
           <p className="text-xs text-muted-foreground">
             آية لحال «{active.label}» من {toArabicDigits(data.ayat.length)} آيات — مع تفسير الميسر.
           </p>
